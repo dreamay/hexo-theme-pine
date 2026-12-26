@@ -12,10 +12,22 @@ profile:
   hero_image: ''
   name: ''
   tagline: ''
+  hero_eyebrow: ''
+  hero_status: ''
   hero_title: '记录技术，也记录生活。'
   intro: ''
 footer_brand: ''
 group_order: []
+article_order: []
+article_tags: true
+featured_labels: {}
+project_categories: []
+projects_title: 项目
+projects_intro: 记录你的项目与作品。
+about_title: 关于
+about_intro: ""
+about_custom_layout: false
+legacy_routes: false
 featured_categories: []
 # Ordered article slugs; alternatively add pin: true or pin: 10 to a post.
 pinned_limit: 6

@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "A Hexo theme with a personal homepage and expandable article overview.",
   "private": true,
-  "engines": {"node": ">=22"},
-  "peerDependencies": {"hexo": ">=7 <9"}
+  "engines": {
+    "node": ">=22"
+  },
+  "peerDependencies": {
+    "hexo": ">=7 <9"
+  },
+  "license": "MIT"
 }

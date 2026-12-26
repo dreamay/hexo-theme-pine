@@ -75,11 +75,11 @@ pageview.enable 为 true 时使用兼容不蒜子的真实页面访问计数；�
 
 ## 设计
 
-主题采用自行编写的布局、CSS、SVG 和前端交互；阅读体验受到语雀及 Stellar 的启发。独立运行于 Hexo，不要求安装 Stellar。主题源码不包含博客文章、个人评论或登录凭据。
+主题采用自行编写的布局、CSS、SVG 和前端交互；专注文档阅读体验，独立运行于 Hexo，不要求安装任何其他主题。主题源码不包含博客文章、个人评论或登录凭据。
 
 首页置顶文章由 pinned_articles（文章 slug 按顺序列出）设置，也可在文章 front matter 中使用 pin: true 或 pin: 10；数字越大越优先。
 
-这是首个可安装模板版本（0.1.0）。暂未指定额外的开源许可证。
+这是首个可安装模板版本（0.1.0）。采用 MIT 许可证，详见 [LICENSE](LICENSE)。独立主题的代码采用 MIT；作者项目和演示博客的内容不因主题许可证而被重新授权。
 
 ## 主页个人卡片
 
@@ -90,3 +90,5 @@ pageview.enable 为 true 时使用兼容不蒜子的真实页面访问计数；�
 友链支持可选 icon 字段（网站 favicon 或本地图片），例如在 friends 的每个 name / url / description 项目中加入 icon；未设置时显示名称首字。友链为紧凑卡片，技术资源独立使用三列布局。
 
 归档页自动在时间归档前列出主页同一组置顶文章，其他文章按年份及日期排列，不重复展示。
+
+可选支持 article_order、featured_labels、project_categories、projects_title、projects_intro、about_title、about_intro、about_custom_layout、profile.hero_eyebrow 和 profile.hero_status。legacy_routes 开启后兼容旧 /knowledge/ 地址。未关闭索引时自动生成 sitemap.xml 和 robots.txt。无标题文章、文章标签与 photos 图集均支持。
