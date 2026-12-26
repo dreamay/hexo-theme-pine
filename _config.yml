@@ -1,5 +1,9 @@
 # Pine theme settings. Copy to the blog root as _config.pine.yml to customize.
 profile:
+  # Leave empty to use the Hexo title and the default Pine mark.
+  logo: ''
+  favicon: ''
+  hero_image: ''
   name: ''
   tagline: ''
   hero_title: '记录技术，也记录生活。'

@@ -1,6 +1,6 @@
 # Pine · Hexo Theme
 
-Pine 是一套偏向文档阅读体验的 Hexo 主题，包含松林主视觉、个人主页、全部展开的博客概览、分类树、章节目录、搜索、代码复制、项目、归档、友链、关于、文章分享和可选评论/阅读量。
+Pine 是一套偏向文档阅读体验的 Hexo 主题，包含松林主视觉、个人主页、全部展开的博客概览、分类树、一键展开与折叠、章节目录、搜索、代码复制、项目、归档、友链、关于、文章分享和可选评论/阅读量。
 
 ## 安装
 
@@ -17,7 +17,7 @@ theme: pine
 language: zh-CN
 ```
 
-使用 Node.js 22+，推荐 Hexo 8.x。复制主题的 _config.yml 到站点根目录 _config.pine.yml，修改个人简介、项目和友链。文章仍放在 source/_posts/，统一用 Markdown 管理。
+使用 Node.js 22+，推荐 Hexo 8.x。复制主题的 _config.yml 到站点根目录 _config.pine.yml，修改个人简介、logo、favicon、主页背景图、项目和友链。左上角站名始终读取站点根配置中的 title。文章仍放在 source/_posts/，统一用 Markdown 管理。
 
 ```bash
 npx hexo clean
