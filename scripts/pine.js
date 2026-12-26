@@ -65,8 +65,8 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   const globalComments = cfg.comments || {};
   const counter = cfg.pageview?.enable === true;
   const fmt = (e,f='YYYY-MM-DD') => e.p.date.clone().format(f);
-  const active = (key, group, current) => key === group || (key==='博客' && (current||group==='标签')) ? 'active' : '';
-  const nav = [['主页',''],['博客','blog/'],['项目','projects/'],['归档','archive/'],['友链','links/'],['关于','about/']];
+  const active = (key, group, current) => (!current&&key===group)||(key==='博客'&&(current||(group==='标签'&&cfg.tag_nav===false))) ? 'active' : '';
+  const nav = [['主页',''],['博客','blog/'],...(tagEnabled&&cfg.tag_nav!==false?[['标签','tags/']]:[]),['项目','projects/'],['归档','archive/'],['友链','links/'],['关于','about/']];
   const heroImage=asset(cfg.profile?.hero_image)||url("pine-hero.svg");
   const footer = '<footer class="sitefooter"><span class="footer-mark">'+pineIcon+' '+esc(cfg.footer_brand || title)+'</span><span>Powered by Hexo · Theme Pine</span></footer>';
   const sidebar = (current,group) => groups.map(g=>'<details class="group" '+(group==='博客'||current?.group===g?'open':'')+'><summary>'+esc(g)+'<span>'+by(g).length+'</span></summary>'+by(g).map(e=>'<a class="postlink '+(e===current?'current':'')+'" href="'+esc(entryUrl(e))+'" title="'+esc(e.title)+'">'+esc(e.title)+'</a>').join('')+'</details>').join('');
