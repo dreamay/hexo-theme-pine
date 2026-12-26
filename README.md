@@ -40,3 +40,9 @@ pageview.enable 为 true 时使用兼容不蒜子的真实页面访问计数；�
 首页置顶文章由 pinned_articles（文章 slug 按顺序列出）设置，也可在文章 front matter 中使用 pin: true 或 pin: 10；数字越大越优先。
 
 这是首个可安装模板版本（0.1.0）。暂未指定额外的开源许可证。
+
+## 主页个人卡片
+
+在 _config.pine.yml 的 profile 中设置 enable: true，avatar 为图片路径，bio 为一句简介，contacts 为 name / url 列表（支持网页和 mailto）。留空的联系方式不会展示；默认不启用。头像留空时使用 Pine 标志。
+
+主页置顶和最近更新的展示上限可通过 pinned_limit 和 recent_limit 设置为 3～6，默认均为 6。实际文章不足时按实际数量展示。

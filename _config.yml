@@ -1,5 +1,11 @@
 # Pine theme settings. Copy to the blog root as _config.pine.yml to customize.
 profile:
+  # Optional compact homepage profile; hidden by default.
+  enable: false
+  avatar: ""
+  bio: ""
+  # Each item: name and url (https:// or mailto:).
+  contacts: []
   # Leave empty to use the Hexo title and the default Pine mark.
   logo: ''
   favicon: ''
@@ -12,6 +18,8 @@ footer_brand: ''
 group_order: []
 featured_categories: []
 # Ordered article slugs; alternatively add pin: true or pin: 10 to a post.
+pinned_limit: 6
+recent_limit: 6
 pinned_articles: []
 projects: []
 friends: []
