@@ -5,7 +5,7 @@ Pine 是一套偏向文档阅读体验的 Hexo 主题，包含松林主视觉、
 
 ## 在线演示
 
-[体验 Pine 主题 · 松果博客](https://hexo.mxsong.com/)
+[体验 Pine 主题 · 松果博客](https://mxsong.com/)
 
 可查看主页、博客目录、项目展示、归档和文章阅读样式。
 
@@ -79,7 +79,7 @@ pageview.enable 为 true 时使用兼容不蒜子的真实页面访问计数；�
 
 首页置顶文章由 pinned_articles（文章 slug 按顺序列出）设置，也可在文章 front matter 中使用 pin: true 或 pin: 10；数字越大越优先。
 
-这是首个可安装模板版本（0.1.0）。采用 MIT 许可证，详见 [LICENSE](LICENSE)。独立主题的代码采用 MIT；作者项目和演示博客的内容不因主题许可证而被重新授权。
+当前稳定版本为 1.0.0。采用 MIT 许可证，详见 [LICENSE](LICENSE)。独立主题的代码采用 MIT；作者项目和演示博客的内容不因主题许可证而被重新授权。
 
 ## 主页个人卡片
 
@@ -91,4 +91,11 @@ pageview.enable 为 true 时使用兼容不蒜子的真实页面访问计数；�
 
 归档页自动在时间归档前列出主页同一组置顶文章，其他文章按年份及日期排列，不重复展示。
 
-可选支持 article_order、featured_labels、project_categories、projects_title、projects_intro、about_title、about_intro、about_custom_layout、profile.hero_eyebrow 和 profile.hero_status。legacy_routes 开启后兼容旧 /knowledge/ 地址。未关闭索引时自动生成 sitemap.xml 和 robots.txt。无标题文章、文章标签与 photos 图集均支持。
+可选支持 article_order、featured_labels、project_categories、projects_title、projects_intro、about_title、about_intro、about_custom_layout、profile.hero_eyebrow 和 profile.hero_status。legacy_routes 开启后兼容旧 /knowledge/ 地址。未关闭索引时自动生成 sitemap.xml 和 robots.txt。无标题文章、文章标签、Markdown 摘要分隔符与 photos 图集均支持；自定义独立页面使用统一阅读布局。
+
+## 1.0.0 更新
+
+- 完善独立页面、摘要分隔符与重复文章标识处理。
+- 改进移动端表格阅读、导航键盘操作及分享/复制反馈。
+- 为页面生成摘要元信息，保留已有文章路径与规范网址。
+- 完善公开主题配置及安装说明。
