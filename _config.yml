@@ -11,6 +11,8 @@ profile:
 footer_brand: ''
 group_order: []
 featured_categories: []
+# Ordered article slugs; alternatively add pin: true or pin: 10 to a post.
+pinned_articles: []
 projects: []
 friends: []
 resources:

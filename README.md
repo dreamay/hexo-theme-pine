@@ -37,4 +37,6 @@ pageview.enable 为 true 时使用兼容不蒜子的真实页面访问计数；�
 
 主题采用自行编写的布局、CSS、SVG 和前端交互；阅读体验受到语雀及 Stellar 的启发。独立运行于 Hexo，不要求安装 Stellar。主题源码不包含博客文章、个人评论或登录凭据。
 
+首页置顶文章由 pinned_articles（文章 slug 按顺序列出）设置，也可在文章 front matter 中使用 pin: true 或 pin: 10；数字越大越优先。
+
 这是首个可安装模板版本（0.1.0）。暂未指定额外的开源许可证。
