@@ -45,10 +45,27 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   const entryUrl = e => url('blog/'+e.slug.split('/').map(encodeURIComponent).join('/')+'/');
   const entryAbs = e => absolute('blog/'+e.slug.split('/').map(encodeURIComponent).join('/')+'/');
   const linkMap = new Map(entries.map(e=>[url(e.path),entryUrl(e)]));
+  const tagEnabled=cfg.tag_pages!==false;
+  const excludedTags=new Set((Array.isArray(cfg.tag_exclude)?cfg.tag_exclude:[]).map(String));
+  const articleTags=e=>(e.p.tags?.toArray?.()||[]).filter(t=>!excludedTags.has(String(t.name)));
+  const tagIndex=new Map();
+  for(const entry of entries)for(const tag of articleTags(entry)){
+    // Use the native Hexo tag path to preserve existing tag URLs and slugs.
+    const route=hexo.route.format(tag.path);
+    if(!route||route==='tags/index.html')continue;
+    if(!tagIndex.has(route))tagIndex.set(route,{name:String(tag.name),route,posts:[]});
+    const record=tagIndex.get(route);
+    if(!record.posts.includes(entry))record.posts.push(entry);
+  }
+  const tagRows=[...tagIndex.values()].sort((a,b)=>b.posts.length-a.posts.length||a.name.localeCompare(b.name,'zh-CN'));
+  const tagPath=record=>record.route.replace(/index\.html$/,'').split('/').map(encodeURIComponent).join('/');
+  const tagHref=record=>url(tagPath(record));
+  const tagHome=url('tags/');
+  const tagPill=(record,count=true)=>'<a class="pine-tag-link" href="'+esc(tagHref(record))+'" rel="tag"><span># '+esc(record.name)+'</span>'+(count?'<small>'+record.posts.length+'</small>':'')+'</a>';
   const globalComments = cfg.comments || {};
   const counter = cfg.pageview?.enable === true;
   const fmt = (e,f='YYYY-MM-DD') => e.p.date.clone().format(f);
-  const active = (key, group, current) => key === group || (key==='博客' && current) ? 'active' : '';
+  const active = (key, group, current) => key === group || (key==='博客' && (current||group==='标签')) ? 'active' : '';
   const nav = [['主页',''],['博客','blog/'],['项目','projects/'],['归档','archive/'],['友链','links/'],['关于','about/']];
   const heroImage=asset(cfg.profile?.hero_image)||url("pine-hero.svg");
   const footer = '<footer class="sitefooter"><span class="footer-mark">'+pineIcon+' '+esc(cfg.footer_brand || title)+'</span><span>Powered by Hexo · Theme Pine</span></footer>';
@@ -61,7 +78,7 @@ hexo.extend.generator.register('pine-theme', function(locals) {
     const mermaidUrl=cfg.markdown?.mermaid!==false && /class="highlight pine-diagram(?:[ "])/.test(body)?url('vendor/mermaid/mermaid.esm.min.mjs'):'';
     mathUsed ||= Boolean(mathCssUrl);mermaidUsed ||= Boolean(mermaidUrl);
     const t = hexo.theme.i18n.__([].concat(site.language||'zh-CN','zh-CN','default'));
-    return renderLayout('pine-page.ejs', {language:site.language||'zh-CN', favicon:asset(cfg.profile?.favicon)||url('pine.svg'), robots:cfg.noindex?'noindex,follow':'index,follow', canonical:canonical||(current?entryAbs(current):origin+'/'), description, title, heading, rootUrl:url(''), cssUrl:url('css/pine.css'), mathCssUrl, mermaidUrl, jsUrl:url('js/pine.js'), heroImage, brandIcon, nav, navUrl:url, navClass:key=>active(key,group,current), layoutClass:landing?'landing':group==='博客'?'overview':'', entriesCount:entries.length, current, group, sidebarHtml:sidebar(current,group), body, toc, meta, t});
+    return renderLayout('pine-page.ejs', {language:site.language||'zh-CN', favicon:asset(cfg.profile?.favicon)||url('pine.svg'), robots:cfg.noindex?'noindex,follow':'index,follow', canonical:canonical||(current?entryAbs(current):origin+'/'), description, title, heading, rootUrl:url(''), cssUrl:url('css/pine.css'), mathCssUrl, mermaidUrl, jsUrl:url('js/pine.js'), heroImage, brandIcon, nav, navUrl:url, navClass:key=>active(key,group,current), layoutClass:landing?'landing':(group==='博客'||group==='标签')?'overview':'', entriesCount:entries.length, current, group, tagEnabled, tagCount:tagRows.length, tagHome, sidebarHtml:sidebar(current,group), body, toc, meta, t});
 
   };
   const redirect = target => '<!doctype html><html><head><meta charset="UTF-8"><meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0;url='+esc(target)+'"></head><body><a href="'+esc(target)+'">前往对应页面</a></body></html>';
@@ -70,7 +87,17 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   postRoutes=new Map(entries.map(e=>[hexo.route.format(e.path),entryUrl(e)]));
   const add = (path,data) => {generatedRoutes.set(path,data);};
   const listing=groups.map(g=>'<details class="overview-folder" id="topic-'+esc(g)+'" open><summary>'+esc(g)+'</summary>'+by(g).map(e=>'<div class="overview-row"><a href="'+esc(entryUrl(e))+'">'+esc(e.title)+'</a><i aria-hidden="true"></i><time>'+fmt(e)+'</time></div>').join('')+'</details>').join('');
-  add('blog/index.html',makePage({heading:'博客概览',group:'博客',body:listing||'<p>暂无文章。</p>',meta:'<strong>'+entries.length+'</strong> 篇文章 · 按分类展开',canonical:absolute('blog/')}));
+  add('blog/index.html',makePage({heading:'博客概览',group:'博客',body:listing||'<p>暂无文章。</p>',meta:'<strong>'+entries.length+'</strong> 篇文章 · 按分类展开'+(tagEnabled?' · <a class="tag-browse" href="'+esc(tagHome)+'">全部标签 ('+tagRows.length+')</a>':''),canonical:absolute('blog/')}));
+  if(tagEnabled){
+    const tagged=entries.filter(e=>articleTags(e).length).length;
+    const tagToolbar=(detail=false)=>'<div class="tag-toolbar"><a href="'+esc(url('blog/'))+'">← 返回博客概览</a>'+(detail?'<a href="'+esc(tagHome)+'">全部标签</a>':'')+'</div>';
+    const list=tagRows.length?'<div class="pine-tag-cloud">'+tagRows.map(t=>tagPill(t)).join('')+'</div>':'<p class="tag-empty">暂无标签。在文章的 tags 中填写标签后会自动展示。</p>';
+    add('tags/index.html',makePage({heading:'文章标签',group:'标签',body:tagToolbar()+list,meta:'<strong>'+tagRows.length+'</strong> 个标签 · '+tagged+' 篇已标记文章',canonical:absolute('tags/')}));
+    for(const record of tagRows){
+      const rows=record.posts.map(e=>'<div class="overview-row tag-result-row"><a href="'+esc(entryUrl(e))+'">'+esc(e.title)+'</a><i aria-hidden="true"></i><span class="tag-result-category">'+esc(e.group)+'</span><time>'+fmt(e)+'</time></div>').join('');
+      add(record.route,makePage({heading:'# '+record.name,group:'标签',body:tagToolbar(true)+'<div class="tag-results">'+rows+'</div>',meta:'<strong>'+record.posts.length+'</strong> 篇相关文章',canonical:absolute(tagPath(record))}));
+    }
+  }
   const featured = (cfg.featured_categories?.length?cfg.featured_categories:groups.slice(0,4)).filter(g=>by(g).length);
   const topics=featured.map(g=>'<a class="tile" href="'+url('blog/#topic-'+encodeURIComponent(g))+'"><span class="tag">'+esc(cfg.featured_labels?.[g]||'技术专题')+'</span><b>'+esc(g)+'</b><small>'+by(g).length+' 篇笔记</small></a>').join('');
   const excerpt=e=>esc(String(e.p.excerpt||e.p.content||'').replace(/<figure[\s\S]*?<\/figure>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&[a-z#0-9]+;/gi,' ').replace(/\s+/g,' ').trim().slice(0,100));
@@ -113,8 +140,8 @@ hexo.extend.generator.register('pine-theme', function(locals) {
     let toc=[];html.replace(/<h([1-6])\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/h\1>/gi,(_,level,id,t)=>{toc.push('<a class="level'+level+'" href="#'+esc(id)+'">'+t.replace(/<[^>]+>/g,'')+'</a>');return _});
     const photos=Array.isArray(e.p.photos)?e.p.photos.map(asset).filter(Boolean):[];
     const gallery=photos.length?'<div class="post-gallery">'+photos.map(src=>'<img src="'+esc(src)+'" alt="" loading="lazy">').join('')+'</div>':'';
-    const postTags=cfg.article_tags===false?[]:(e.p.tags?.toArray?.()||[]);
-    const tags=postTags.length?'<div class="article-tags" aria-label="文章标签">'+postTags.map(t=>'<span>'+esc(t.name)+'</span>').join('')+'</div>':'';
+    const postTags=cfg.article_tags===false?[]:articleTags(e);
+    const tags=postTags.length?'<div class="article-tags" aria-label="文章标签">'+postTags.map(t=>{const record=tagIndex.get(hexo.route.format(t.path));return tagEnabled&&record?tagPill(record,false):'<span>'+esc(t.name)+'</span>'}).join('')+'</div>':'';
     const date=fmt(e);
     const pv=counter?'<span title="页面访问量">阅读量 <span id="busuanzi_value_page_pv">统计中…</span></span>':'';
     const metrics='<div class="article-meta-bottom"><div class="metrics"><span>发布于 '+date+'</span>'+pv+'</div><div class="meta-actions"><button class="share-button" data-url="'+esc(entryAbs(e))+'">分享文章</button><button class="copy-link" data-url="'+esc(entryAbs(e))+'">复制链接</button></div></div>';
@@ -137,7 +164,7 @@ hexo.extend.generator.register('pine-theme', function(locals) {
     entries.forEach(e=>add('knowledge/'+e.slug+'/index.html',redirect(entryUrl(e))));
   }
   if(!cfg.noindex){
-    const publicUrls=['','blog/','projects/','archive/','links/','about/',...entries.map(e=>'blog/'+e.slug.split('/').map(encodeURIComponent).join('/')+'/')].map(p=>absolute(p));
+    const publicUrls=['','blog/','projects/','archive/','links/','about/',...entries.map(e=>'blog/'+e.slug.split('/').map(encodeURIComponent).join('/')+'/'),...(tagEnabled?['tags/',...tagRows.map(tagPath)]:[])].map(p=>absolute(p));
     add('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+publicUrls.map(u=>'<url><loc>'+esc(u)+'</loc></url>').join('')+'</urlset>');
     add('robots.txt','User-agent: *\nAllow: /\nSitemap: '+absolute('sitemap.xml')+'\n');
   }
