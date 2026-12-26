@@ -48,6 +48,8 @@ projects:
 
 ```bash
 git clone https://github.com/dreamay/hexo-theme-pine.git themes/pine
+npm ci --prefix themes/pine
+npm install hexo-renderer-ejs
 ```
 
 在站点根目录的 _config.yml 设置：
@@ -79,7 +81,7 @@ pageview.enable 为 true 时使用兼容不蒜子的真实页面访问计数；�
 
 首页置顶文章由 pinned_articles（文章 slug 按顺序列出）设置，也可在文章 front matter 中使用 pin: true 或 pin: 10；数字越大越优先。
 
-当前稳定版本为 1.0.0。采用 MIT 许可证，详见 [LICENSE](LICENSE)。独立主题的代码采用 MIT；作者项目和演示博客的内容不因主题许可证而被重新授权。
+当前稳定版本为 1.1.0。采用 MIT 许可证，详见 [LICENSE](LICENSE)。独立主题的代码采用 MIT；作者项目和演示博客的内容不因主题许可证而被重新授权。
 
 ## 主页个人卡片
 
@@ -99,3 +101,14 @@ pageview.enable 为 true 时使用兼容不蒜子的真实页面访问计数；�
 - 改进移动端表格阅读、导航键盘操作及分享/复制反馈。
 - 为页面生成摘要元信息，保留已有文章路径与规范网址。
 - 完善公开主题配置及安装说明。
+
+
+## Markdown 扩展与主题目录
+
+支持标准 Markdown、GFM 表格、任务列表、代码块、图片、脚注、KaTeX 公式和 Mermaid 图表（Hexo 默认 Marked 渲染器）。公式及图表所需资源仅在使用这些语法的页面生成；Mermaid 浏览器渲染失败时保留原代码。可通过 `markdown.footnotes`、`markdown.math`、`markdown.mermaid` 关闭对应扩展。其他 Markdown 插件的专属语法需按其文档配置。
+
+- `layout/`：EJS 页面布局与公共组件
+- `languages/`：主题界面翻译
+- `scripts/`：生成器、链接兼容、Markdown 扩展
+- `source/css/`、`source/js/`、`source/images/`：样式、交互与图标
+- 站点自己的 Markdown 在站点 `source/_posts/`，最终部署仅需要 `public/`。
