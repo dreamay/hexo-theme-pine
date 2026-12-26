@@ -86,3 +86,7 @@ pageview.enable 为 true 时使用兼容不蒜子的真实页面访问计数；�
 在 _config.pine.yml 的 profile 中设置 enable: true，avatar 为图片路径，bio 为一句简介，contacts 为 name / url 列表（支持网页和 mailto）。留空的联系方式不会展示；默认不启用。头像留空时使用 Pine 标志。
 
 主页置顶和最近更新的展示上限可通过 pinned_limit 和 recent_limit 设置为 3～6，默认均为 6。实际文章不足时按实际数量展示。
+
+友链支持可选 icon 字段（网站 favicon 或本地图片），例如在 friends 的每个 name / url / description 项目中加入 icon；未设置时显示名称首字。友链为紧凑卡片，技术资源独立使用三列布局。
+
+归档页自动在时间归档前列出主页同一组置顶文章，其他文章按年份及日期排列，不重复展示。
