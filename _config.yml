@@ -20,6 +20,9 @@ footer_brand: ''
 group_order: []
 article_order: []
 article_tags: true
+# Index and clickable tag pages; exclude internal/provenance markers by name.
+tag_pages: true
+tag_exclude: []
 featured_labels: {}
 project_categories: []
 projects_title: 项目

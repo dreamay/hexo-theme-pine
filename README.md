@@ -81,7 +81,7 @@ pageview.enable 为 true 时使用兼容不蒜子的真实页面访问计数；�
 
 首页置顶文章由 pinned_articles（文章 slug 按顺序列出）设置，也可在文章 front matter 中使用 pin: true 或 pin: 10；数字越大越优先。
 
-当前稳定版本为 1.1.0。采用 MIT 许可证，详见 [LICENSE](LICENSE)。独立主题的代码采用 MIT；作者项目和演示博客的内容不因主题许可证而被重新授权。
+当前稳定版本为 1.2.0。采用 MIT 许可证，详见 [LICENSE](LICENSE)。独立主题的代码采用 MIT；作者项目和演示博客的内容不因主题许可证而被重新授权。
 
 ## 主页个人卡片
 
@@ -112,3 +112,11 @@ pageview.enable 为 true 时使用兼容不蒜子的真实页面访问计数；�
 - `scripts/`：生成器、链接兼容、Markdown 扩展
 - `source/css/`、`source/js/`、`source/images/`：样式、交互与图标
 - 站点自己的 Markdown 在站点 `source/_posts/`，最终部署仅需要 `public/`。
+
+
+## 1.2.0：文章标签
+
+在 Markdown front matter 中使用 `tags: [数据库, 性能优化]`。标签与分类独立，同一文章可有多个标签。博客概览、侧边目录可进入 `/tags/`，并点击标签查看全部相关文章。文章标题下的标签可直接点击；标签页面生成静态 HTML，自动包含在站点地图。原有分类和主导航不变。
+
+- `tag_pages: false` 关闭标签汇总及详情页；`article_tags: false` 隐藏文章标签。
+- `tag_exclude: [yuque]` 可隐藏内部或导入标记；默认不过滤任何标签。
