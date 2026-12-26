@@ -2,6 +2,40 @@
 
 Pine 是一套偏向文档阅读体验的 Hexo 主题，包含松林主视觉、个人主页、全部展开的博客概览、分类树、一键展开与折叠、章节目录、搜索、代码复制、项目、归档、友链、关于、文章分享和可选评论/阅读量。
 
+
+## 作者的其他项目
+
+Pine 由 MXSONG 开发。这里是作者的公开作品，欢迎体验：
+
+- [星梦账单 · DreamBill](https://dreambill.mxsong.com/)：iOS 个人记账、资产管理、离线小票识别与待办工具。
+- [KnoFlow · 知行台](https://github.com/dreamay/KnoFlow)：支持 macOS 的本地个人效率与知识工作台。
+- [yuque2obsidian](https://github.com/dreamay/yuque2obsidian)：语雀知识库迁移 Obsidian Markdown 的工具。
+- [星木评测](https://jichang.mxsong.com/)：跨境网络服务评测、参数对比与选型参考。
+
+这些链接也是项目卡片的配置示例。主题默认项目列表为空，安装者可以在自己的 `_config.pine.yml` 中自由添加、替换或删除项目。例如：
+
+```yaml
+projects:
+  - name: 星梦账单 · DreamBill
+    description: iOS 个人记账与生活记录应用
+    url: https://dreambill.mxsong.com/
+    tags: [iOS, SwiftData, iCloud]
+  - name: KnoFlow · 知行台
+    description: 支持 macOS 的个人工作台
+    url: https://github.com/dreamay/KnoFlow
+    tags: [Python, AI, macOS]
+  - name: yuque2obsidian
+    description: 语雀笔记迁移工具
+    url: https://github.com/dreamay/yuque2obsidian
+    tags: [Python, Obsidian]
+  - name: 星木评测
+    description: 跨境网络服务对比与选型参考
+    url: https://jichang.mxsong.com/
+    tags: [网络技术, 评测]
+```
+
+项目按配置中排列的顺序显示，宽屏三列、较窄屏幕两列、手机单列。
+
 ## 安装
 
 在已初始化的 Hexo 站点目录执行：
