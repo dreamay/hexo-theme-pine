@@ -1,6 +1,6 @@
 {
   "name": "hexo-theme-pine",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A Hexo theme with a personal homepage and expandable article overview.",
   "private": true,
   "engines": {
@@ -9,5 +9,11 @@
   "peerDependencies": {
     "hexo": ">=7 <9"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "katex": "0.18.2",
+    "marked-footnote": "1.4.0",
+    "marked-katex-extension": "5.1.13",
+    "mermaid": "13.0.0"
+  }
 }

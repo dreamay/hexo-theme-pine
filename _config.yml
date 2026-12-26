@@ -49,3 +49,9 @@ comments:
 pageview:
   enable: false
 noindex: false
+
+# Markdown extensions are rendered only when used by an article.
+markdown:
+  footnotes: true
+  math: true
+  mermaid: true

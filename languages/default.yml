@@ -1,0 +1,10 @@
+pine:
+  blog: 博客
+  toc: 本文目录
+  open_directory: 展开目录
+  directory: 博客目录
+  toggle_groups: 展开或折叠全部分类
+  expand_all: 全部展开
+  notes: ' 篇笔记 · 按主题组织'
+  search: 搜索文章标题
+  blog_home: 博客首页
