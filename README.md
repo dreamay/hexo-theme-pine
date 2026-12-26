@@ -1,2 +1,40 @@
-# hexo-theme-pine
-Pine · A personal blog theme for Hexo
+# Pine · Hexo Theme
+
+Pine 是一套偏向文档阅读体验的 Hexo 主题，包含松林主视觉、个人主页、全部展开的博客概览、分类树、章节目录、搜索、代码复制、项目、归档、友链、关于、文章分享和可选评论/阅读量。
+
+## 安装
+
+在已初始化的 Hexo 站点目录执行：
+
+```bash
+git clone https://github.com/dreamay/hexo-theme-pine.git themes/pine
+```
+
+在站点根目录的 _config.yml 设置：
+
+```yaml
+theme: pine
+language: zh-CN
+```
+
+使用 Node.js 22+，推荐 Hexo 8.x。复制主题的 _config.yml 到站点根目录 _config.pine.yml，修改个人简介、项目和友链。文章仍放在 source/_posts/，统一用 Markdown 管理。
+
+```bash
+npx hexo clean
+npx hexo generate
+npx hexo server
+```
+
+主页 /，博客 /blog/，项目 /projects/，归档 /archive/，友链 /links/，关于 /about/。旧文章永久链接跳到 Pine 的 /blog/slug/ 阅读页。部署时上传 public 目录。
+
+## 可选评论与阅读量
+
+默认关闭，不会自动接入第三方统计或评论，也不含任何现有博客的账号配置。若需要 Giscus，请自行创建公开评论仓库，启用 Discussions，安装 Giscus 应用，并从 https://giscus.app/ 获取仓库 ID 与分类 ID，写入 _config.pine.yml 的 comments。允许访客登录后留言。
+
+pageview.enable 为 true 时使用兼容不蒜子的真实页面访问计数；服务无长期 SLA，失败显示暂不可用。无需提供密钥。
+
+## 设计
+
+主题采用自行编写的布局、CSS、SVG 和前端交互；阅读体验受到语雀及 Stellar 的启发。独立运行于 Hexo，不要求安装 Stellar。主题源码不包含博客文章、个人评论或登录凭据。
+
+这是首个可安装模板版本（0.1.0）。暂未指定额外的开源许可证。

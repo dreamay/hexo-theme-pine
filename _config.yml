@@ -1,0 +1,25 @@
+# Pine theme settings. Copy to the blog root as _config.pine.yml to customize.
+profile:
+  name: ''
+  tagline: ''
+  hero_title: '记录技术，也记录生活。'
+  intro: ''
+footer_brand: ''
+group_order: []
+featured_categories: []
+projects: []
+friends: []
+resources:
+  - name: Hexo
+    description: 静态博客框架
+    url: https://hexo.io/
+# Optional third-party services: off by default.
+comments:
+  enable: false
+  repo: ''
+  repo_id: ''
+  category: Announcements
+  category_id: ''
+pageview:
+  enable: false
+noindex: false
