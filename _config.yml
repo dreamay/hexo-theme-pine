@@ -17,6 +17,9 @@ profile:
   hero_title: ''
   intro: ''
 footer_brand: ''
+# Optional copyright label and HTTP(S) URL; empty by default.
+footer_copyright: ''
+footer_copyright_url: ''
 group_order: []
 article_order: []
 article_tags: true

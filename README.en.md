@@ -111,7 +111,7 @@ Pine uses independently written layouts, CSS, SVG assets, and front-end interact
 
 Pin posts via `pinned_articles` (an ordered list of post slugs), or by adding `pin: true` or `pin: 10` to the post front matter; larger numbers have higher priority.
 
-Current stable release: **1.3.4**. See the [latest release](https://github.com/dreamay/hexo-theme-pine/releases/latest) and the [MIT license](LICENSE). The theme code is MIT-licensed; the author's other projects and demo blog content are not relicensed by the theme license.
+Current stable release: **1.3.5**. See the [latest release](https://github.com/dreamay/hexo-theme-pine/releases/latest) and the [MIT license](LICENSE). The theme code is MIT-licensed; the author's other projects and demo blog content are not relicensed by the theme license.
 
 ## Homepage profile and customization
 
@@ -162,3 +162,6 @@ language: en       # English
 Rebuild with `npx hexo clean && npx hexo generate`. Aliases such as `en-US`, `zh-Hant`, and `zh-HK` map to built-in locales. Unknown languages fall back to Simplified Chinese. Hexo's language priority list (for example, `language: [en, zh-CN]`) is also supported.
 
 Navigation, contents, pinned posts, tags, archives, search, sharing, code copying, page-view messages, comments, and the 404 page use translations in `languages/`. The site name, articles, categories, tags, profile, and other user-defined content remain as written. Leave custom homepage and project titles empty to use the built-in translations. Contribute additional translations in `languages/`.
+
+
+**Optional footer copyright:** Set `footer_copyright` to your own text and optionally `footer_copyright_url` to an HTTP(S) link in `_config.pine.yml`. Both default to empty; without a valid URL the copyright is plain text.

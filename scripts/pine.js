@@ -118,7 +118,10 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   const hexoUrl='https://hexo.io/';
   // Keep the localized credit wording; link only the two project names.
   const footerCredit=tr('powered_by').replace(/Hexo|Theme Pine/g, label=>'<a href="'+esc(label==='Hexo'?hexoUrl:pineRepoUrl)+'" rel="noopener noreferrer">'+label+'</a>');
-  const footer = '<footer class="sitefooter"><span class="footer-mark">'+pineIcon+' '+esc(cfg.footer_brand || title)+'</span><span>'+footerCredit+'</span></footer>';
+  const copyright=String(cfg.footer_copyright||'').trim();
+  const copyrightUrl=String(cfg.footer_copyright_url||'').trim();
+  const copyrightHtml=copyright?' · '+(/^https?:\/\/[^\s]+$/i.test(copyrightUrl)?'<a href="'+esc(copyrightUrl)+'" rel="noopener noreferrer">'+esc(copyright)+'</a>':esc(copyright)):'';
+  const footer = '<footer class="sitefooter"><span class="footer-mark">'+pineIcon+' '+esc(cfg.footer_brand || title)+'</span><span>'+footerCredit+copyrightHtml+'</span></footer>';
   const sidebar = (current,group) => groups.map(g=>'<details class="group" '+(group==='博客'||current?.group===g?'open':'')+'><summary>'+esc(g)+'<span>'+by(g).length+'</span></summary>'+by(g).map(e=>'<a class="postlink '+(e===current?'current':'')+'" href="'+esc(entryUrl(e))+'" title="'+esc(e.title)+'">'+esc(e.title)+'</a>').join('')+'</details>').join('');
   let mathUsed=false, mermaidUsed=false;
   const makePage = ({current=null,heading,group,body,toc='',meta='',canonical}) => {
