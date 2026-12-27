@@ -112,7 +112,7 @@ pageview.enable 为 true 时使用兼容不蒜子的真实页面访问计数；�
 
 首页置顶文章由 pinned_articles（文章 slug 按顺序列出）设置，也可在文章 front matter 中使用 pin: true 或 pin: 10；数字越大越优先。
 
-当前稳定版本为 1.3.3。采用 MIT 许可证，详见 [LICENSE](LICENSE)。独立主题的代码采用 MIT；作者项目和演示博客的内容不因主题许可证而被重新授权。
+当前稳定版本为 1.3.4。采用 MIT 许可证，详见 [LICENSE](LICENSE)。独立主题的代码采用 MIT；作者项目和演示博客的内容不因主题许可证而被重新授权。
 
 ## 主页个人卡片
 
