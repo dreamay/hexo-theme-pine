@@ -1,5 +1,7 @@
 # Pine · Hexo Theme
 
+**简体中文** | [English](README.en.md)
+
 <img src="source/pine.svg" width="72" alt="Pine logo">
 
 Pine 是一套偏向文档阅读体验的 Hexo 主题，包含松林主视觉、个人主页、全部展开的博客概览、分类树、一键展开与折叠、章节目录、浅色/深色模式、全文搜索、代码复制、项目、归档、友链、关于、文章分享和可选评论/留言板/阅读量。
