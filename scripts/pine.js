@@ -8,6 +8,27 @@ let generatedRoutes = new Map();
 let postRoutes = new Map();
 let fallbackRedirect;
 const themeRequire = require('module').createRequire(path.join(hexo.theme_dir,'package.json'));
+const {parseDocument} = themeRequire('htmlparser2');
+
+// Index the rendered article body, not Markdown/front matter or the source repository.
+const searchBlockTags=new Set('address article aside blockquote br dd div dl dt figcaption figure footer form h1 h2 h3 h4 h5 h6 header hr li main nav ol p pre section table tbody td th thead tr ul'.split(' '));
+const searchSkipTags=new Set(['script','style','template','noscript','head','svg']);
+function searchableText(html){
+  const out=[];
+  const visit=node=>{
+    if(node.type==='text'){out.push(node.data);return;}
+    if(node.type==='comment')return;
+    const tag=node.name, attrs=node.attribs||{};
+    if(searchSkipTags.has(tag)||'hidden' in attrs||attrs['aria-hidden']==='true'||/(?:^|\s)(gutter|headerlink|katex-mathml)(?:\s|$)/.test(attrs.class||'')||
+      /(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test(attrs.style||''))return;
+    const block=searchBlockTags.has(tag);
+    if(block)out.push(' ');
+    for(const child of node.children||[])visit(child);
+    if(block)out.push(' ');
+  };
+  visit(parseDocument(String(html||'')));
+  return out.join('').replace(/\s+/g,' ').trim().normalize('NFC');
+}
 
 
 hexo.extend.generator.register('pine-theme', function(locals) {
@@ -30,7 +51,7 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   const quantity = (key,count) => tr(key+(count===1?'_one':''));
   const uiGroups = {'主页':'home','博客':'blog','标签':'tags','项目':'projects','归档':'archive','友链':'friends','关于':'about','页面':'page','文章':'article'};
   const groupLabel = group => uiGroups[group] ? t('pine.'+uiGroups[group]) : group;
-  const clientKeys = ['copy_code','copied','copy_manual','collapse_all','expand_all','link_copied','copy_address','share','copy_link','unavailable','diagram_source'];
+  const clientKeys = ['copy_code','copied','copy_manual','collapse_all','expand_all','link_copied','copy_address','share','copy_link','unavailable','diagram_source','search_loading','search_results','search_empty','search_fallback','switch_to_dark','switch_to_light'];
   const clientStrings = Object.fromEntries(clientKeys.map(key=>[key,t('pine.'+key)]));
   const base = '/' + String(site.root || '/').replace(/^\/+|\/+$/g, '');
   const root = base === '/' ? '/' : base + '/';
@@ -81,6 +102,13 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   const tagHome=url('tags/');
   const tagPill=(record,count=true)=>'<a class="pine-tag-link" href="'+esc(tagHref(record))+'" rel="tag"><span># '+esc(record.name)+'</span>'+(count?'<small>'+record.posts.length+'</small>':'')+'</a>';
   const globalComments = cfg.comments || {};
+  const commentsEnabled=Boolean(globalComments.enable&&globalComments.repo&&globalComments.repo_id&&globalComments.category_id);
+  const fullText=cfg.search_full_text!==false;
+  const searchIndexUrl=fullText?url('pine-search.json'):'';
+  const commentPanel=(term,guestbook=false)=>commentsEnabled?'<section class="comments-panel'+(guestbook?' guestbook-panel':'')+'"'+(guestbook?' id="guestbook"':'')+'><h2>'+tr(guestbook?'guestbook':'comments')+'</h2><p class="comments-note">'+tr(guestbook?'guestbook_note':'comment_note')+'</p><div class="giscus"></div><script src="https://giscus.app/client.js" data-repo="'+esc(globalComments.repo)+'" data-repo-id="'+esc(globalComments.repo_id)+'" data-category="'+esc(globalComments.category||'Announcements')+'" data-category-id="'+esc(globalComments.category_id)+'" data-mapping="specific" data-term="'+esc(term)+'" data-strict="1" data-reactions-enabled="1" data-input-position="top" data-theme="light" data-lang="'+esc(['zh-CN','zh-TW','en'].includes(locale)?locale:'en')+'" data-loading="lazy" crossorigin="anonymous" async></script></section>':'';
+  const guestbookTerm='pine-guestbook:about';
+  const guestbook=cfg.guestbook?.enable===true&&commentsEnabled&&!entries.some(e=>e.slug===guestbookTerm)?commentPanel(guestbookTerm,true):'';
+  if(cfg.guestbook?.enable===true&&commentsEnabled&&!guestbook)hexo.log.warn('Pine: guestbook discussion key conflicts with an article slug. Guestbook disabled.');
   const counter = cfg.pageview?.enable === true;
   const fmt = (e,f='YYYY-MM-DD') => e.p.date.clone().format(f);
   const active = (key, group, current) => (!current&&key===group)||(key==='博客'&&(current||(group==='标签'&&cfg.tag_nav===false))) ? 'active' : '';
@@ -95,7 +123,7 @@ hexo.extend.generator.register('pine-theme', function(locals) {
     const mathCssUrl=body.includes('class="katex')?url('vendor/katex/katex.min.css'):'';
     const mermaidUrl=cfg.markdown?.mermaid!==false && /class="highlight pine-diagram(?:[ "])/.test(body)?url('vendor/mermaid/mermaid.esm.min.mjs'):'';
     mathUsed ||= Boolean(mathCssUrl);mermaidUsed ||= Boolean(mermaidUrl);
-    return renderLayout('pine-page.ejs', {language:locale, clientStrings, showBackToTop:cfg.back_to_top!==false, groupLabel:current?group:groupLabel(group), navLabel:groupLabel, favicon:asset(cfg.profile?.favicon)||url('pine.svg'), robots:cfg.noindex?'noindex,follow':'index,follow', canonical:canonical||(current?entryAbs(current):origin+'/'), description, title, heading, rootUrl:url(''), cssUrl:url('css/pine.css'), mathCssUrl, mermaidUrl, jsUrl:url('js/pine.js'), heroImage, brandIcon, nav, navUrl:url, navClass:key=>active(key,group,current), layoutClass:landing?'landing':(group==='博客'||group==='标签')?'overview':'', entriesCount:entries.length, quantity, current, group, tagEnabled, tagCount:tagRows.length, tagHome, sidebarHtml:sidebar(current,group), body, toc, meta, t});
+    return renderLayout('pine-page.ejs', {language:locale, clientStrings, searchIndexUrl, colorMode:cfg.color_mode!==false, showBackToTop:cfg.back_to_top!==false, groupLabel:current?group:groupLabel(group), navLabel:groupLabel, favicon:asset(cfg.profile?.favicon)||url('pine.svg'), robots:cfg.noindex?'noindex,follow':'index,follow', canonical:canonical||(current?entryAbs(current):origin+'/'), description, title, heading, rootUrl:url(''), cssUrl:url('css/pine.css'), mathCssUrl, mermaidUrl, jsUrl:url('js/pine.js'), heroImage, brandIcon, nav, navUrl:url, navClass:key=>active(key,group,current), layoutClass:landing?'landing':(group==='博客'||group==='标签')?'overview':'', entriesCount:entries.length, quantity, current, group, tagEnabled, tagCount:tagRows.length, tagHome, sidebarHtml:sidebar(current,group), body, toc, meta, t});
 
   };
   const redirect = target => '<!doctype html><html><head><meta charset="UTF-8"><meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0;url='+esc(target)+'"></head><body><a href="'+esc(target)+'">'+tr('redirect')+'</a></body></html>';
@@ -103,6 +131,12 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   generatedRoutes=new Map();
   postRoutes=new Map(entries.map(e=>[hexo.route.format(e.path),entryUrl(e)]));
   const add = (path,data) => {generatedRoutes.set(path,data);};
+  if(fullText){
+    const index=entries.filter(e=>e.p.search!==false&&e.p.noindex!==true&&e.p.hidden!==true).map(e=>({
+      url:entryUrl(e), title:String(e.title).normalize('NFC'), group:String(e.group), text:searchableText(e.p.content)
+    }));
+    add('pine-search.json',JSON.stringify(index));
+  }
   const listing=groups.map(g=>'<details class="overview-folder" id="topic-'+esc(g)+'" open><summary>'+esc(g)+'</summary>'+by(g).map(e=>'<div class="overview-row"><a href="'+esc(entryUrl(e))+'">'+esc(e.title)+'</a><i aria-hidden="true"></i><time>'+fmt(e)+'</time></div>').join('')+'</details>').join('');
   add('blog/index.html',makePage({heading:t('pine.blog_overview'),group:'博客',body:listing||'<p>'+tr('no_posts')+'</p>',meta:'<strong>'+entries.length+'</strong>'+tr('by_category')+(tagEnabled?' · <a class="tag-browse" href="'+esc(tagHome)+'">'+tr('all_tags')+' ('+tagRows.length+')</a>':''),canonical:absolute('blog/')}));
   if(tagEnabled){
@@ -151,7 +185,7 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   add('links/index.html',makePage({heading:t('pine.friends'),group:'友链',body:intro(t('pine.links_resources'),t('pine.links_intro'))+'<div class="sectionhead"><h2>'+tr('personal_links')+'</h2></div>'+cards(cfg.friends,t('pine.no_friends'))+'<div class="sectionhead"><h2>'+tr('resources')+'</h2></div>'+cards(cfg.resources,t('pine.empty'),false,true)+footer,canonical:absolute('links/')}));
   const about=locals.pages.toArray().find(p=>p.path==='about/index.html'||p.path==='about/');
   const aboutBody=about?.content?(cfg.about_custom_layout?about.content:'<div class="feature-card">'+about.content+'</div>'):'<div class="feature-card"><h2>'+esc(author)+'</h2><p>'+esc(cfg.profile?.intro||site.description||tagline)+'</p><p>'+tr('powered_by')+'</p></div>';
-  add('about/index.html',makePage({heading:t('pine.about'),group:'关于',body:intro(cfg.about_title||t('pine.about'),cfg.about_intro||tagline)+aboutBody+footer,canonical:absolute('about/')}));
+  add('about/index.html',makePage({heading:t('pine.about'),group:'关于',body:intro(cfg.about_title||t('pine.about'),cfg.about_intro||tagline)+aboutBody+guestbook+footer,canonical:absolute('about/')}));
   entries.forEach((e,i)=>{
     let html=e.p.content.replace(/href="([^"#?]+)([^"]*)"/g,(all,path,suffix)=>linkMap.has(path)?'href="'+linkMap.get(path)+suffix+'"':all);
     let toc=[];html.replace(/<h([1-6])\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/h\1>/gi,(_,level,id,t)=>{toc.push('<a class="level'+level+'" href="#'+esc(id)+'">'+t.replace(/<[^>]+>/g,'')+'</a>');return _});
@@ -162,8 +196,7 @@ hexo.extend.generator.register('pine-theme', function(locals) {
     const date=fmt(e);
     const pv=counter?'<span title="'+tr('page_views')+'">'+tr('views')+' <span id="busuanzi_value_page_pv">'+tr('counting')+'</span></span>':'';
     const metrics='<div class="article-meta-bottom"><div class="metrics"><span>'+tr('published_prefix')+date+'</span>'+pv+'</div><div class="meta-actions"><button class="share-button" data-url="'+esc(entryAbs(e))+'">'+tr('share')+'</button><button class="copy-link" data-url="'+esc(entryAbs(e))+'">'+tr('copy_link')+'</button></div></div>';
-    let comments='';
-    if(globalComments.enable&&globalComments.repo&&globalComments.repo_id&&globalComments.category_id){comments='<section class="comments-panel"><h2>'+tr('comments')+'</h2><p class="comments-note">'+tr('comment_note')+'</p><div class="giscus"></div><script src="https://giscus.app/client.js" data-repo="'+esc(globalComments.repo)+'" data-repo-id="'+esc(globalComments.repo_id)+'" data-category="'+esc(globalComments.category||'Announcements')+'" data-category-id="'+esc(globalComments.category_id)+'" data-mapping="specific" data-term="'+esc(e.slug)+'" data-strict="1" data-reactions-enabled="1" data-input-position="top" data-theme="light" data-lang="'+esc(['zh-CN','zh-TW','en'].includes(locale)?locale:'en')+'" data-loading="lazy" crossorigin="anonymous" async></script></section>';}
+    const comments=commentPanel(e.slug);
     const prev=entries[i-1],next=entries[i+1],more='<div class="foot">'+(prev?'<a href="'+esc(entryUrl(prev))+'">← '+esc(prev.title)+'</a>':'<span></span>')+(next?'<a href="'+esc(entryUrl(next))+'">'+esc(next.title)+' →</a>':'')+'</div>';
     add('blog/'+e.slug+'/index.html',makePage({current:e,heading:e.title,group:e.group==='博客'?t('pine.article'):e.group,body:gallery+html+metrics+more+comments+footer,meta:esc(author)+' · '+date+tags,toc:toc.join(''),canonical:entryAbs(e)}));
   });
