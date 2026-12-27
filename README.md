@@ -5,6 +5,14 @@
 Pine 是一套偏向文档阅读体验的 Hexo 主题，包含松林主视觉、个人主页、全部展开的博客概览、分类树、一键展开与折叠、章节目录、浅色/深色模式、全文搜索、代码复制、项目、归档、友链、关于、文章分享和可选评论/留言板/阅读量。
 
 
+## 官方文档 / Official documentation
+
+[Pine 官方文档](https://pine-docs.mxsong.com/) · 简体中文、繁體中文、English
+
+提供快速上手、安装与配置、文章写作、主题功能、部署、升级和常见问题说明。
+
+Explore the multilingual installation, configuration, writing, deployment, upgrade, and troubleshooting guides.
+
 ## 在线演示
 
 [体验 Pine 主题 · 松果博客](https://mxsong.com/)
