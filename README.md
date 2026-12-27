@@ -81,7 +81,7 @@ pageview.enable 为 true 时使用兼容不蒜子的真实页面访问计数；�
 
 首页置顶文章由 pinned_articles（文章 slug 按顺序列出）设置，也可在文章 front matter 中使用 pin: true 或 pin: 10；数字越大越优先。
 
-当前稳定版本为 1.2.1。采用 MIT 许可证，详见 [LICENSE](LICENSE)。独立主题的代码采用 MIT；作者项目和演示博客的内容不因主题许可证而被重新授权。
+当前稳定版本为 1.3.0。采用 MIT 许可证，详见 [LICENSE](LICENSE)。独立主题的代码采用 MIT；作者项目和演示博客的内容不因主题许可证而被重新授权。
 
 ## 主页个人卡片
 
@@ -120,3 +120,18 @@ pageview.enable 为 true 时使用兼容不蒜子的真实页面访问计数；�
 
 - `tag_nav: false` 仅隐藏顶部标签菜单；`tag_pages: false` 关闭标签汇总及详情页；`article_tags: false` 隐藏文章标签。
 - `tag_exclude: [yuque]` 可隐藏内部或导入标记；默认不过滤任何标签。
+
+## 1.3.0：界面多语言 / Interface languages
+
+Pine 内置简体中文、繁体中文和英文。编辑 **站点根目录**的 `_config.yml`，任选一种：
+
+```yaml
+language: zh-CN  # 简体中文
+# language: zh-TW  # 繁體中文
+# language: en     # English
+```
+
+修改后重新执行 `npx hexo clean && npx hexo generate`。常见别名如 `en-US`、`zh-Hant`、`zh-HK` 自动对应内置语言；未知语言默认回退到简体中文，也可指定 Hexo 的语言优先列表（如 `language: [en, zh-CN]`）。
+导航、目录、置顶、标签、归档、搜索、分享、代码复制、阅读量提示、评论和 404 页面统一使用 `languages/` 中的翻译。站点名称、文章内容、分类和标签名称、个人简介及其他自定义配置**保留原文**，不会自动翻译。若要让主页标题、项目标题等使用主题翻译，请将相应自定义配置留空。
+
+Pine supports Simplified Chinese (`zh-CN`), Traditional Chinese (`zh-TW`) and English (`en`) using Hexo's site-level `language` setting. Rebuild after changing it. Interface labels are localized; your posts, categories, tags, site title and custom content are preserved as written. Extend the locale catalogues in `languages/` to contribute translations.
