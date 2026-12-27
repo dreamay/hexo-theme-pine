@@ -74,6 +74,7 @@ pine:
   comment_note: "Sign in with GitHub to leave a comment."
   not_found: "Page not found"
   page_missing: "This page does not exist."
+  back_to_top: "Back to top"
   back_blog: "Back to blog"
   copy_code: "Copy code"
   copied: "Copied"

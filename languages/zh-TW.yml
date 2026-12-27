@@ -74,6 +74,7 @@ pine:
   comment_note: "使用 GitHub 登入後可發表留言。"
   not_found: "找不到頁面"
   page_missing: "此頁面不存在。"
+  back_to_top: "回到頂部"
   back_blog: "返回部落格"
   copy_code: "複製程式碼"
   copied: "已複製"
