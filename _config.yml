@@ -14,7 +14,7 @@ profile:
   tagline: ''
   hero_eyebrow: ''
   hero_status: ''
-  hero_title: '记录技术，也记录生活。'
+  hero_title: ''
   intro: ''
 footer_brand: ''
 group_order: []
@@ -26,9 +26,9 @@ tag_nav: true
 tag_exclude: []
 featured_labels: {}
 project_categories: []
-projects_title: 项目
-projects_intro: 记录你的项目与作品。
-about_title: 关于
+projects_title: ''
+projects_intro: ''
+about_title: ''
 about_intro: ""
 about_custom_layout: false
 legacy_routes: false
@@ -41,7 +41,7 @@ projects: []
 friends: []
 resources:
   - name: Hexo
-    description: 静态博客框架
+    description: ''
     url: https://hexo.io/
 # Optional third-party services: off by default.
 comments:
