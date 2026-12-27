@@ -1,6 +1,6 @@
 {
   "name": "hexo-theme-pine",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "A Hexo theme with a personal homepage and expandable article overview.",
   "private": true,
   "engines": {
@@ -11,6 +11,7 @@
   },
   "license": "MIT",
   "dependencies": {
+    "htmlparser2": "10.1.0",
     "katex": "0.18.2",
     "marked-footnote": "1.4.0",
     "marked-katex-extension": "5.1.13",
