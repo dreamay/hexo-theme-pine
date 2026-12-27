@@ -24,6 +24,8 @@ article_tags: true
 back_to_top: true
 # Local full-text search. Disable to filter article titles only.
 search_full_text: true
+# Show the light/dark appearance switch; defaults to light on a first visit.
+color_mode: true
 # Index and clickable tag pages; exclude internal/provenance markers by name.
 tag_pages: true
 tag_nav: true
