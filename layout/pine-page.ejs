@@ -5,9 +5,9 @@
   <%- include('_partial/header') %>
   <div class="layout <%= layoutClass %>">
     <%- include('_partial/sidebar') %>
-    <main class="main"><article class="doc"><div class="crumb"><a href="<%= navUrl('blog/') %>"><%= t('pine.blog') %></a><span> / </span><%= group %></div><h1 class="title"><%= heading %></h1><div class="meta"><%- meta %></div><div class="text"><%- body %></div></article></main>
+    <main class="main"><article class="doc"><div class="crumb"><a href="<%= navUrl('blog/') %>"><%= t('pine.blog') %></a><span> / </span><%= groupLabel %></div><h1 class="title"><%= heading %></h1><div class="meta"><%- meta %></div><div class="text"><%- body %></div></article></main>
     <aside class="toc"><h3><%= t('pine.toc') %></h3><%- toc %></aside>
   </div>
-  <script src="<%= jsUrl %>"<% if (mermaidUrl) { %> data-mermaid-src="<%= mermaidUrl %>"<% } %> defer></script>
+  <script src="<%= jsUrl %>"<% if (mermaidUrl) { %> data-mermaid-src="<%= mermaidUrl %>"<% } %> data-pine-strings="<%= JSON.stringify(clientStrings) %>" defer></script>
 </body>
 </html>
