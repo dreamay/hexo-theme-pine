@@ -2,11 +2,9 @@
 
 [简体中文](README.md) | **English**
 
-**Other platform:** [Pine for Hugo](https://github.com/dreamay/hugo-theme-pine) · [Hugo demo](https://hugo.mxsong.com/)
-
 <img src="source/pine.svg" width="72" alt="Pine logo">
 
-Pine is a standalone Hexo theme designed for writing, organizing knowledge, and reading technical documentation. It includes a pine-forest hero, a personal homepage, an expanded blog overview, category trees with one-click expand/collapse, tables of contents, light and dark appearance, full-text search, code copying, project showcases, archives, friend links, an About page, article sharing, and optional comments, guestbook, and page views.
+Pine is a standalone Hexo theme designed for writing, organizing knowledge, and reading technical documentation. It includes a pine-forest hero, a personal homepage, an expanded blog overview, category trees with one-click expand/collapse, tables of contents, light and dark appearance, full-text search, code copying, project showcases, archives, friend links, an About page, article sharing, and optional comments, guestbook, and page views. Also available: [Pine for Hugo](https://github.com/dreamay/hugo-theme-pine).
 
 ## Official documentation
 
