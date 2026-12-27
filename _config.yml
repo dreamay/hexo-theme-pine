@@ -22,6 +22,8 @@ article_order: []
 article_tags: true
 # Show a floating back-to-top button on long pages.
 back_to_top: true
+# Local full-text search. Disable to filter article titles only.
+search_full_text: true
 # Index and clickable tag pages; exclude internal/provenance markers by name.
 tag_pages: true
 tag_nav: true
@@ -52,6 +54,9 @@ comments:
   repo_id: ''
   category: Announcements
   category_id: ''
+# Optional About-page guestbook; reuses the configured Giscus comments.
+guestbook:
+  enable: false
 pageview:
   enable: false
 noindex: false
