@@ -8,6 +8,11 @@
     <main class="main"><article class="doc"><div class="crumb"><a href="<%= navUrl('blog/') %>"><%= t('pine.blog') %></a><span> / </span><%= groupLabel %></div><h1 class="title"><%= heading %></h1><div class="meta"><%- meta %></div><div class="text"><%- body %></div></article></main>
     <aside class="toc"><h3><%= t('pine.toc') %></h3><%- toc %></aside>
   </div>
+  <% if (showBackToTop) { %>
+  <button class="pine-back-to-top" type="button" aria-label="<%= t('pine.back_to_top') %>" title="<%= t('pine.back_to_top') %>" hidden>
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6M5 4h14"/></svg>
+  </button>
+  <% } %>
   <script src="<%= jsUrl %>"<% if (mermaidUrl) { %> data-mermaid-src="<%= mermaidUrl %>"<% } %> data-pine-strings="<%= JSON.stringify(clientStrings) %>" defer></script>
 </body>
 </html>

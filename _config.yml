@@ -20,6 +20,8 @@ footer_brand: ''
 group_order: []
 article_order: []
 article_tags: true
+# Show a floating back-to-top button on long pages.
+back_to_top: true
 # Index and clickable tag pages; exclude internal/provenance markers by name.
 tag_pages: true
 tag_nav: true
