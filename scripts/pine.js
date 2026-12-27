@@ -114,7 +114,11 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   const active = (key, group, current) => (!current&&key===group)||(key==='博客'&&(current||(group==='标签'&&cfg.tag_nav===false))) ? 'active' : '';
   const nav = [['主页',''],['博客','blog/'],...(tagEnabled&&cfg.tag_nav!==false?[['标签','tags/']]:[]),['项目','projects/'],['归档','archive/'],['友链','links/'],['关于','about/']];
   const heroImage=asset(cfg.profile?.hero_image)||url("pine-hero.svg");
-  const footer = '<footer class="sitefooter"><span class="footer-mark">'+pineIcon+' '+esc(cfg.footer_brand || title)+'</span><span>'+tr('powered_by')+'</span></footer>';
+  const pineRepoUrl='https://github.com/dreamay/hexo-theme-pine';
+  const hexoUrl='https://hexo.io/';
+  // Keep the localized credit wording; link only the two project names.
+  const footerCredit=tr('powered_by').replace(/Hexo|Theme Pine/g, label=>'<a href="'+esc(label==='Hexo'?hexoUrl:pineRepoUrl)+'" rel="noopener noreferrer">'+label+'</a>');
+  const footer = '<footer class="sitefooter"><span class="footer-mark">'+pineIcon+' '+esc(cfg.footer_brand || title)+'</span><span>'+footerCredit+'</span></footer>';
   const sidebar = (current,group) => groups.map(g=>'<details class="group" '+(group==='博客'||current?.group===g?'open':'')+'><summary>'+esc(g)+'<span>'+by(g).length+'</span></summary>'+by(g).map(e=>'<a class="postlink '+(e===current?'current':'')+'" href="'+esc(entryUrl(e))+'" title="'+esc(e.title)+'">'+esc(e.title)+'</a>').join('')+'</details>').join('');
   let mathUsed=false, mermaidUsed=false;
   const makePage = ({current=null,heading,group,body,toc='',meta='',canonical}) => {
@@ -123,7 +127,7 @@ hexo.extend.generator.register('pine-theme', function(locals) {
     const mathCssUrl=body.includes('class="katex')?url('vendor/katex/katex.min.css'):'';
     const mermaidUrl=cfg.markdown?.mermaid!==false && /class="highlight pine-diagram(?:[ "])/.test(body)?url('vendor/mermaid/mermaid.esm.min.mjs'):'';
     mathUsed ||= Boolean(mathCssUrl);mermaidUsed ||= Boolean(mermaidUrl);
-    return renderLayout('pine-page.ejs', {language:locale, clientStrings, searchIndexUrl, colorMode:cfg.color_mode!==false, showBackToTop:cfg.back_to_top!==false, groupLabel:current?group:groupLabel(group), navLabel:groupLabel, favicon:asset(cfg.profile?.favicon)||url('pine.svg'), robots:cfg.noindex?'noindex,follow':'index,follow', canonical:canonical||(current?entryAbs(current):origin+'/'), description, title, heading, rootUrl:url(''), cssUrl:url('css/pine.css'), mathCssUrl, mermaidUrl, jsUrl:url('js/pine.js'), heroImage, brandIcon, nav, navUrl:url, navClass:key=>active(key,group,current), layoutClass:landing?'landing':(group==='博客'||group==='标签')?'overview':'', entriesCount:entries.length, quantity, current, group, tagEnabled, tagCount:tagRows.length, tagHome, sidebarHtml:sidebar(current,group), body, toc, meta, t});
+    return renderLayout('pine-page.ejs', {language:locale, clientStrings, searchIndexUrl, pineRepoUrl, colorMode:cfg.color_mode!==false, showBackToTop:cfg.back_to_top!==false, groupLabel:current?group:groupLabel(group), navLabel:groupLabel, favicon:asset(cfg.profile?.favicon)||url('pine.svg'), robots:cfg.noindex?'noindex,follow':'index,follow', canonical:canonical||(current?entryAbs(current):origin+'/'), description, title, heading, rootUrl:url(''), cssUrl:url('css/pine.css'), mathCssUrl, mermaidUrl, jsUrl:url('js/pine.js'), heroImage, brandIcon, nav, navUrl:url, navClass:key=>active(key,group,current), layoutClass:landing?'landing':(group==='博客'||group==='标签')?'overview':'', entriesCount:entries.length, quantity, current, group, tagEnabled, tagCount:tagRows.length, tagHome, sidebarHtml:sidebar(current,group), body, toc, meta, t});
 
   };
   const redirect = target => '<!doctype html><html><head><meta charset="UTF-8"><meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0;url='+esc(target)+'"></head><body><a href="'+esc(target)+'">'+tr('redirect')+'</a></body></html>';
