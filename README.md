@@ -69,6 +69,10 @@ npx hexo server
 
 主页 /，博客 /blog/，项目 /projects/，归档 /archive/，友链 /links/，关于 /about/。旧文章永久链接跳到 Pine 的 /blog/slug/ 阅读页。部署时上传 public 目录。
 
+## 回到顶部
+
+页面向下滚动后，右下角显示回到顶部按钮。支持手机、键盘和系统减少动态效果设置，界面标签跟随 Hexo 语言。默认启用，可在站点的 _config.pine.yml 设置 `back_to_top: false` 关闭。
+
 ## 可选评论与阅读量
 
 默认关闭，不会自动接入第三方统计或评论，也不含任何现有博客的账号配置。若需要 Giscus，请自行创建公开评论仓库，启用 Discussions，安装 Giscus 应用，并从 https://giscus.app/ 获取仓库 ID 与分类 ID，写入 _config.pine.yml 的 comments。允许访客登录后留言。
@@ -81,7 +85,7 @@ pageview.enable 为 true 时使用兼容不蒜子的真实页面访问计数；�
 
 首页置顶文章由 pinned_articles（文章 slug 按顺序列出）设置，也可在文章 front matter 中使用 pin: true 或 pin: 10；数字越大越优先。
 
-当前稳定版本为 1.3.0。采用 MIT 许可证，详见 [LICENSE](LICENSE)。独立主题的代码采用 MIT；作者项目和演示博客的内容不因主题许可证而被重新授权。
+当前稳定版本为 1.3.1。采用 MIT 许可证，详见 [LICENSE](LICENSE)。独立主题的代码采用 MIT；作者项目和演示博客的内容不因主题许可证而被重新授权。
 
 ## 主页个人卡片
 
