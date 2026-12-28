@@ -205,3 +205,10 @@ header .themebadge:focus-visible,.text .sitefooter a:focus-visible{outline:2px s
  .layout.overview.directory-collapsed{grid-template-columns:minmax(0,1fr)}
 }
 @media(min-width:731px) and (max-width:1150px){.layout.directory-collapsed{grid-template-columns:minmax(0,1fr)}}
+
+/* Optional project introduction: two independent, keyboard-accessible links. */
+.projects-grid .project-actions{margin-top:auto;padding-top:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px}
+.projects-grid .project-actions .arrow{margin:0;padding:0;min-width:0;overflow-wrap:anywhere}
+.projects-grid .project-actions .project-view-link{margin-left:auto}
+.projects-grid .project-actions a:hover{text-decoration:underline;text-underline-offset:3px}
+.projects-grid .project-actions a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}

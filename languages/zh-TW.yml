@@ -52,6 +52,7 @@ pine:
   hero_intro: "記錄、整理與分享。"
   browse_all: "瀏覽所有文章 →"
   view_projects: "查看專案"
+  project_overview: "專案簡介"
   post_count: " 篇文章"
   category_count: " 個分類"
   profile: "個人簡介"

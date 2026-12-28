@@ -34,6 +34,7 @@ projects:
   - name: DreamBill
     description: Personal finance and life tracking for iOS
     url: https://dreambill.mxsong.com/
+    intro_url: /projects/dreambill/ # optional
     tags: [iOS, SwiftData, iCloud]
   - name: KnoFlow
     description: Personal workspace supporting macOS
@@ -49,7 +50,7 @@ projects:
     tags: [Networking, Reviews]
 ```
 
-Projects appear in configuration order: three columns on wide screens, two on smaller screens, and one on phones.
+Projects appear in configuration order: three columns on wide screens, two on smaller screens, and one on phones. Set the optional `intro_url` per project (e.g. `/projects/dreambill/` or an HTTPS URL) to display a separate Project overview link to the left of View projects. If omitted or invalid, the original card is unchanged. Internal paths are relative to the Hexo site root, including subdirectory deployments. For a standalone introduction, create `source/projects/dreambill/index.md` with YAML front matter containing `title: DreamBill project overview` and the Markdown body; no permalink is required. It is a standalone page, not a blog post or a full-text search entry.
 
 ## Installation
 
@@ -123,7 +124,7 @@ Pine uses independently written layouts, CSS, SVG assets, and front-end interact
 
 Pin posts via `pinned_articles` (an ordered list of post slugs), or by adding `pin: true` or `pin: 10` to the post front matter; larger numbers have higher priority.
 
-Current stable release: **1.4.0**. See the [latest release](https://github.com/dreamay/hexo-theme-pine/releases/latest) and the [MIT license](LICENSE). The theme code is MIT-licensed; the author's other projects and demo blog content are not relicensed by the theme license.
+Current stable release: **1.3.6**. See the [latest release](https://github.com/dreamay/hexo-theme-pine/releases/latest) and the [MIT license](LICENSE). The theme code is MIT-licensed; the author's other projects and demo blog content are not relicensed by the theme license.
 
 ## Homepage profile and customization
 

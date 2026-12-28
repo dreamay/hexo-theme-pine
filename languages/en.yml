@@ -52,6 +52,7 @@ pine:
   hero_intro: "Document, organize, and share."
   browse_all: "Browse all articles →"
   view_projects: "View projects"
+  project_overview: "Project overview"
   post_count: " articles"
   category_count: " categories"
   profile: "Personal profile"

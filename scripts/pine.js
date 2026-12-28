@@ -188,10 +188,26 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   add('archive/index.html',makePage({heading:t('pine.article_archive'),group:'归档',body:(archive||'<p>'+tr('no_posts')+'</p>')+siteOnlyFooter,meta:entries.length+quantity('archive_order',entries.length),toc:(pinned.length?'<a href="#archive-pinned">'+tr('pinned_articles')+'</a>':'')+years.map(y=>'<a href="#year-'+y+'">'+y+tr('year_suffix')+'</a>').join(''),canonical:absolute('archive/')}));
   const intro=(h,p)=>'<div class="feature-intro"><h1>'+esc(h)+'</h1><p>'+esc(p)+'</p></div>';
   const safeHref=v=>/^https?:\/\//i.test(String(v||''))?esc(v):'#';
+  // Project introductions accept safe HTTP(S) or site-root-relative links.
+  const projectIntroHref=value=>{
+    if(typeof value!=='string'||!value||/[\s\\<>"'\x00-\x1f\x7f]/u.test(value))return '';
+    if(/^https?:\/\//i.test(value)){
+      try{const parsed=new URL(value);return parsed.hostname&&!parsed.username&&!parsed.password?esc(value):'';}catch{return '';}
+    }
+    if(value.startsWith('//')||/^[^/?#]*:/.test(value)||/^[?#]/.test(value))return '';
+    try{
+      const pathPart=value.split(/[?#]/,1)[0];
+      if(/%(?:2f|5c)/i.test(pathPart))return '';
+      const decoded=decodeURIComponent(pathPart);
+      if(/[\\\x00-\x1f\x7f]/u.test(decoded)||decoded.split('/').some(part=>part==='.'||part==='..'))return '';
+      return esc(url(value));
+    }catch{return '';}
+  };
   const cards=(items,empty=t('pine.empty'),project=false,resource=false)=>Array.isArray(items)&&items.length?'<div class="page-grid '+(project?'projects-grid':resource?'resources-grid':'links-grid')+'">'+items.map(v=>{
     const linked=typeof v.url==='string'&&/^https?:\/\//i.test(v.url);
-    const open=linked?'<a class="feature-card '+(!project&&!resource?'friend-card':'')+'" href="'+safeHref(v.url)+'" rel="noopener noreferrer">':'<div class="feature-card">';
-    return open+(!project&&!resource?'<span class="friend-icon" aria-hidden="true">'+esc(String(v.name).slice(0,1))+(asset(v.icon)?'<img src="'+esc(asset(v.icon))+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'')+'</span><div class="friend-content">':'')+(project?'<h2>':'<b>')+esc(v.name)+(project?'</h2>':'</b>')+'<p>'+esc(resource && v.name==='Hexo' && !v.description ? t('pine.hexo_desc') : v.description)+'</p>'+(!project&&!resource?'</div>':'')+(project&&Array.isArray(v.tags)&&v.tags.length?'<div class="project-tags">'+v.tags.map(t=>'<span class="chip">'+esc(t)+'</span>').join('')+'</div>':'')+(linked?'<span class="arrow">'+(project?t('pine.view_projects'):t('pine.visit'))+' ↗</span></a>':'</div>');
+    const introHref=project?projectIntroHref(v.intro_url):'';
+    const open=linked&&!introHref?'<a class="feature-card '+(!project&&!resource?'friend-card':'')+'" href="'+safeHref(v.url)+'" rel="noopener noreferrer">':'<div class="feature-card">';
+    return open+(!project&&!resource?'<span class="friend-icon" aria-hidden="true">'+esc(String(v.name).slice(0,1))+(asset(v.icon)?'<img src="'+esc(asset(v.icon))+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">':'')+'</span><div class="friend-content">':'')+(project?'<h2>':'<b>')+esc(v.name)+(project?'</h2>':'</b>')+'<p>'+esc(resource && v.name==='Hexo' && !v.description ? t('pine.hexo_desc') : v.description)+'</p>'+(!project&&!resource?'</div>':'')+(project&&Array.isArray(v.tags)&&v.tags.length?'<div class="project-tags">'+v.tags.map(t=>'<span class="chip">'+esc(t)+'</span>').join('')+'</div>':'')+(introHref?'<div class="project-actions"><a class="arrow project-intro-link" href="'+introHref+'" rel="noopener noreferrer">'+tr('project_overview')+'</a>'+(linked?'<a class="arrow project-view-link" href="'+safeHref(v.url)+'" rel="noopener noreferrer">'+tr('view_projects')+' ↗</a>':'')+'</div></div>':linked?'<span class="arrow">'+(project?t('pine.view_projects'):t('pine.visit'))+' ↗</span></a>':'</div>');
   }).join('')+'</div>':'<p>'+empty+'</p>';
   const series=(Array.isArray(cfg.project_categories)?cfg.project_categories:[]).filter(g=>by(g).length).map(g=>'<a class="feature-card" href="'+url('blog/#topic-'+encodeURIComponent(g))+'"><b>'+esc(g)+tr('topic_suffix')+'</b><p>'+by(g).length+quantity('series_intro',by(g).length)+'</p><span class="arrow">'+tr('browse_topic')+'</span></a>').join('');
   const seriesSection=series?'<div class="sectionhead"><h2>'+tr('topic')+'</h2></div><div class="page-grid">'+series+'</div>':'';

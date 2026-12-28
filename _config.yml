@@ -46,6 +46,7 @@ featured_categories: []
 pinned_limit: 6
 recent_limit: 6
 pinned_articles: []
+# Optional per-project intro_url: /projects/my-project/ or https://example.org/overview
 projects: []
 friends: []
 resources:

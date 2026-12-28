@@ -37,6 +37,7 @@ projects:
   - name: 星梦账单 · DreamBill
     description: iOS 个人记账与生活记录应用
     url: https://dreambill.mxsong.com/
+    intro_url: /projects/dreambill/ # optional
     tags: [iOS, SwiftData, iCloud]
   - name: KnoFlow · 知行台
     description: 支持 macOS 的个人工作台
@@ -52,7 +53,7 @@ projects:
     tags: [网络技术, 评测]
 ```
 
-项目按配置中排列的顺序显示，宽屏三列、较窄屏幕两列、手机单列。
+项目按配置中排列的顺序显示，宽屏三列、较窄屏幕两列、手机单列。每个项目可选 `intro_url`（例如 `/projects/dreambill/` 或 HTTPS 外链），填写后在原有“查看项目”左侧增加独立“项目简介”链接；未填写或链接无效时保持原卡片样式。站内链接相对于 Hexo 的站点根路径（子目录部署自动补齐前缀）。站内简介可放入 `source/projects/dreambill/index.md`，写入 `title: DreamBill 项目简介` 的 YAML front matter 和正文，不需要配置 permalink；它是独立页面，不进入博客文章列表或全文搜索索引。
 
 ## 安装
 
@@ -126,7 +127,7 @@ pageview:
 
 首页置顶文章由 pinned_articles（文章 slug 按顺序列出）设置，也可在文章 front matter 中使用 pin: true 或 pin: 10；数字越大越优先。
 
-当前稳定版本为 1.4.0。采用 MIT 许可证，详见 [LICENSE](LICENSE)。独立主题的代码采用 MIT；作者项目和演示博客的内容不因主题许可证而被重新授权。
+当前稳定版本为 1.3.6。采用 MIT 许可证，详见 [LICENSE](LICENSE)。独立主题的代码采用 MIT；作者项目和演示博客的内容不因主题许可证而被重新授权。
 
 ## 主页个人卡片
 
