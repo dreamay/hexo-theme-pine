@@ -63,7 +63,8 @@ comments:
 guestbook:
   enable: false
 pageview:
-  enable: false
+  enable: false # optional article reading counts
+  site_enable: false # optional site-wide page views in the footer
 noindex: false
 
 # Markdown extensions are rendered only when used by an article.

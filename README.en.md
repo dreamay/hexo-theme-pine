@@ -86,6 +86,10 @@ A back-to-top button appears at the lower right after scrolling. It supports mob
 
 Use the moon/sun toggle at the far right of the header to switch between light and dark mode. Light is the default for first-time visitors. Preferences are stored locally in the browser and remembered on the same domain; separate domains have independent preferences. The interface, code blocks, tables, search results, tags, comments, and guestbook follow the selected appearance, while images and diagrams retain their original colors. Set `color_mode: false` in `_config.pine.yml` to use light mode only.
 
+## Collapse or expand the entire directory
+
+On desktop blog, article, tag, archive, and standalone reading pages, the directory button at the left of the header collapses or expands the whole category sidebar. It is expanded by default. Collapsing frees reading space while preserving the right-hand table of contents on wide screens. The browser remembers the preference across pages on the same domain without signing in. Mobile retains its existing drawer and does not change the desktop preference. The button supports keyboard controls and all three interface languages.
+
 ## Full-text blog search
 
 The search field in the blog sidebar searches titles, rendered article text, and code keywords in Chinese and English. Multiple space-separated keywords must all match; title matches rank first, and results show matching excerpts. Pine loads the build-generated `pine-search.json` only when needed and runs the search in the browser, without a server or third-party search service. The index includes only generated public post titles, categories, links, and rendered text, not raw Markdown, drafts, site configuration, or private maintenance documents. Set `search: false` in a post's front matter to exclude it from the full-text index; its title remains in the navigation. Network errors fall back to title-only search, and clearing the query restores the category tree. For title-only search, set `search_full_text: false` in `_config.pine.yml`.
@@ -103,7 +107,15 @@ guestbook:
 
 The guestbook is disabled by default. When enabled, it appears below the About page and uses the configured comment repository, discussion category, and GitHub authentication. Its fixed discussion identifier, `pine-guestbook:about`, keeps the same discussion across site domains and separate from article comments. Do not use this identifier as a post slug. Giscus and GitHub Discussions handle display and moderation. Visitors must sign in to GitHub; this is not an anonymous form.
 
-With `pageview.enable: true`, Pine uses real page-view counts from a Busuanzi-compatible service. It has no long-term service-level guarantee and failures are displayed as unavailable. No key is required.
+Enable article views and site-wide page views (PV) independently in `_config.pine.yml`. Both switches are off by default:
+
+```yaml
+pageview:
+  enable: true       # Article views
+  site_enable: true  # Site views in the footer
+```
+
+With both enabled, a single report returns both real counters. Non-article pages are counted only when site views are enabled; 404 and redirect pages are excluded. Pine uses the Busuanzi-compatible service at `https://bsz.iirose.cn/api`, sending the page domain and path without a query string, fragment, or credentials. Counts are separate per visiting domain. The third-party service has no long-term service-level guarantee. On failure, Pine only tries a read-only lookup; unavailable counts are shown as unavailable, without another reporting request or fabricated values. No key is required. When both switches are disabled, no counter request is sent.
 
 ## Design and licensing
 
@@ -111,7 +123,7 @@ Pine uses independently written layouts, CSS, SVG assets, and front-end interact
 
 Pin posts via `pinned_articles` (an ordered list of post slugs), or by adding `pin: true` or `pin: 10` to the post front matter; larger numbers have higher priority.
 
-Current stable release: **1.3.5**. See the [latest release](https://github.com/dreamay/hexo-theme-pine/releases/latest) and the [MIT license](LICENSE). The theme code is MIT-licensed; the author's other projects and demo blog content are not relicensed by the theme license.
+Current stable release: **1.4.0**. See the [latest release](https://github.com/dreamay/hexo-theme-pine/releases/latest) and the [MIT license](LICENSE). The theme code is MIT-licensed; the author's other projects and demo blog content are not relicensed by the theme license.
 
 ## Homepage profile and customization
 

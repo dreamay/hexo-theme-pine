@@ -51,7 +51,7 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   const quantity = (key,count) => tr(key+(count===1?'_one':''));
   const uiGroups = {'主页':'home','博客':'blog','标签':'tags','项目':'projects','归档':'archive','友链':'friends','关于':'about','页面':'page','文章':'article'};
   const groupLabel = group => uiGroups[group] ? t('pine.'+uiGroups[group]) : group;
-  const clientKeys = ['copy_code','copied','copy_manual','collapse_all','expand_all','link_copied','copy_address','share','copy_link','unavailable','diagram_source','search_loading','search_results','search_empty','search_fallback','switch_to_dark','switch_to_light'];
+  const clientKeys = ['copy_code','copied','copy_manual','collapse_all','expand_all','collapse_directory','expand_directory','link_copied','copy_address','share','copy_link','unavailable','diagram_source','search_loading','search_results','search_empty','search_fallback','switch_to_dark','switch_to_light'];
   const clientStrings = Object.fromEntries(clientKeys.map(key=>[key,t('pine.'+key)]));
   const base = '/' + String(site.root || '/').replace(/^\/+|\/+$/g, '');
   const root = base === '/' ? '/' : base + '/';
@@ -110,6 +110,7 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   const guestbook=cfg.guestbook?.enable===true&&commentsEnabled&&!entries.some(e=>e.slug===guestbookTerm)?commentPanel(guestbookTerm,true):'';
   if(cfg.guestbook?.enable===true&&commentsEnabled&&!guestbook)hexo.log.warn('Pine: guestbook discussion key conflicts with an article slug. Guestbook disabled.');
   const counter = cfg.pageview?.enable === true;
+  const siteCounter = cfg.pageview?.site_enable === true;
   const fmt = (e,f='YYYY-MM-DD') => e.p.date.clone().format(f);
   const active = (key, group, current) => (!current&&key===group)||(key==='博客'&&(current||(group==='标签'&&cfg.tag_nav===false))) ? 'active' : '';
   const nav = [['主页',''],['博客','blog/'],...(tagEnabled&&cfg.tag_nav!==false?[['标签','tags/']]:[]),['项目','projects/'],['归档','archive/'],['友链','links/'],['关于','about/']];
@@ -120,8 +121,14 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   const footerCredit=tr('powered_by').replace(/Hexo|Theme Pine/g, label=>'<a href="'+esc(label==='Hexo'?hexoUrl:pineRepoUrl)+'" rel="noopener noreferrer">'+label+'</a>');
   const copyright=String(cfg.footer_copyright||'').trim();
   const copyrightUrl=String(cfg.footer_copyright_url||'').trim();
-  const copyrightHtml=copyright?' · '+(/^https?:\/\/[^\s]+$/i.test(copyrightUrl)?'<a href="'+esc(copyrightUrl)+'" rel="noopener noreferrer">'+esc(copyright)+'</a>':esc(copyright)):'';
-  const footer = '<footer class="sitefooter"><span class="footer-mark">'+pineIcon+' '+esc(cfg.footer_brand || title)+'</span><span>'+footerCredit+copyrightHtml+'</span></footer>';
+  const copyrightContent=copyright?(/^https?:\/\/[^\s]+$/i.test(copyrightUrl)?'<a href="'+esc(copyrightUrl)+'" rel="noopener noreferrer">'+esc(copyright)+'</a>':esc(copyright)):'';
+  const copyrightHtml=copyrightContent?' · '+copyrightContent:'';
+  const footerMark='<span class="footer-mark">'+pineIcon+' '+esc(cfg.footer_brand || title)+'</span>';
+  const baseFooter='<footer class="sitefooter">'+footerMark+'<span>'+footerCredit+copyrightHtml+'</span></footer>';
+  const sitePv='<span class="pine-site-pv">'+tr('site_views')+' <span id="busuanzi_value_site_pv" aria-live="polite">'+tr('counting')+'</span></span>';
+  // Keep existing footer markup when disabled, and leave theme credits on the right.
+  const footer=siteCounter?'<footer class="sitefooter sitefooter-with-pv"><span class="footer-identity">'+footerMark+(copyright?'<span class="footer-copyright">'+copyrightContent+'</span>':'')+sitePv+'</span><span>'+footerCredit+'</span></footer>':baseFooter;
+  const siteOnlyFooter=siteCounter?'<footer class="sitefooter sitefooter-with-pv sitefooter-pv-only"><span class="footer-identity">'+sitePv+'</span></footer>':'';
   const sidebar = (current,group) => groups.map(g=>'<details class="group" '+(group==='博客'||current?.group===g?'open':'')+'><summary>'+esc(g)+'<span>'+by(g).length+'</span></summary>'+by(g).map(e=>'<a class="postlink '+(e===current?'current':'')+'" href="'+esc(entryUrl(e))+'" title="'+esc(e.title)+'">'+esc(e.title)+'</a>').join('')+'</details>').join('');
   let mathUsed=false, mermaidUsed=false;
   const makePage = ({current=null,heading,group,body,toc='',meta='',canonical}) => {
@@ -145,15 +152,15 @@ hexo.extend.generator.register('pine-theme', function(locals) {
     add('pine-search.json',JSON.stringify(index));
   }
   const listing=groups.map(g=>'<details class="overview-folder" id="topic-'+esc(g)+'" open><summary>'+esc(g)+'</summary>'+by(g).map(e=>'<div class="overview-row"><a href="'+esc(entryUrl(e))+'">'+esc(e.title)+'</a><i aria-hidden="true"></i><time>'+fmt(e)+'</time></div>').join('')+'</details>').join('');
-  add('blog/index.html',makePage({heading:t('pine.blog_overview'),group:'博客',body:listing||'<p>'+tr('no_posts')+'</p>',meta:'<strong>'+entries.length+'</strong>'+tr('by_category')+(tagEnabled?' · <a class="tag-browse" href="'+esc(tagHome)+'">'+tr('all_tags')+' ('+tagRows.length+')</a>':''),canonical:absolute('blog/')}));
+  add('blog/index.html',makePage({heading:t('pine.blog_overview'),group:'博客',body:(listing||'<p>'+tr('no_posts')+'</p>')+siteOnlyFooter,meta:'<strong>'+entries.length+'</strong>'+tr('by_category')+(tagEnabled?' · <a class="tag-browse" href="'+esc(tagHome)+'">'+tr('all_tags')+' ('+tagRows.length+')</a>':''),canonical:absolute('blog/')}));
   if(tagEnabled){
     const tagged=entries.filter(e=>articleTags(e).length).length;
     const tagToolbar=(detail=false)=>'<div class="tag-toolbar"><a href="'+esc(url('blog/'))+'">'+tr('return_overview')+'</a>'+(detail?'<a href="'+esc(tagHome)+'">'+tr('all_tags')+'</a>':'')+'</div>';
     const list=tagRows.length?'<div class="pine-tag-cloud">'+tagRows.map(t=>tagPill(t)).join('')+'</div>':'<p class="tag-empty">'+tr('no_tags')+'</p>';
-    add('tags/index.html',makePage({heading:t('pine.article_tags'),group:'标签',body:tagToolbar()+list,meta:'<strong>'+tagRows.length+'</strong>'+tr('tag_count')+tagged+quantity('tagged_count',tagged),canonical:absolute('tags/')}));
+    add('tags/index.html',makePage({heading:t('pine.article_tags'),group:'标签',body:tagToolbar()+list+siteOnlyFooter,meta:'<strong>'+tagRows.length+'</strong>'+tr('tag_count')+tagged+quantity('tagged_count',tagged),canonical:absolute('tags/')}));
     for(const record of tagRows){
       const rows=record.posts.map(e=>'<div class="overview-row tag-result-row"><a href="'+esc(entryUrl(e))+'">'+esc(e.title)+'</a><i aria-hidden="true"></i><span class="tag-result-category">'+esc(e.group)+'</span><time>'+fmt(e)+'</time></div>').join('');
-      add(record.route,makePage({heading:'# '+record.name,group:'标签',body:tagToolbar(true)+'<div class="tag-results">'+rows+'</div>',meta:'<strong>'+record.posts.length+'</strong>'+tr('related_count'),canonical:absolute(tagPath(record))}));
+      add(record.route,makePage({heading:'# '+record.name,group:'标签',body:tagToolbar(true)+'<div class="tag-results">'+rows+'</div>'+siteOnlyFooter,meta:'<strong>'+record.posts.length+'</strong>'+tr('related_count'),canonical:absolute(tagPath(record))}));
     }
   }
   const featured = (cfg.featured_categories?.length?cfg.featured_categories:groups.slice(0,4)).filter(g=>by(g).length);
@@ -178,7 +185,7 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   const archiveRow=e=>'<div class="archive-row"><time>'+fmt(e,'MM-DD')+'</time><a href="'+esc(entryUrl(e))+'">'+esc(e.title)+'</a></div>';
   const archivePins=pinned.length?'<section class="archive-pins"><h2 id="archive-pinned">'+tr('pinned_articles')+' · '+pinned.length+quantity('count',pinned.length)+'</h2>'+pinned.map(archiveRow).join('')+'</section>':'';
   const archive=archivePins+years.map(y=>'<h2 id="year-'+y+'">'+y+tr('year_separator')+chronological.filter(e=>fmt(e,'YYYY')===y).length+quantity('count',chronological.filter(e=>fmt(e,'YYYY')===y).length)+'</h2>'+chronological.filter(e=>fmt(e,'YYYY')===y).map(archiveRow).join('')).join('');
-  add('archive/index.html',makePage({heading:t('pine.article_archive'),group:'归档',body:archive||'<p>'+tr('no_posts')+'</p>',meta:entries.length+quantity('archive_order',entries.length),toc:(pinned.length?'<a href="#archive-pinned">'+tr('pinned_articles')+'</a>':'')+years.map(y=>'<a href="#year-'+y+'">'+y+tr('year_suffix')+'</a>').join(''),canonical:absolute('archive/')}));
+  add('archive/index.html',makePage({heading:t('pine.article_archive'),group:'归档',body:(archive||'<p>'+tr('no_posts')+'</p>')+siteOnlyFooter,meta:entries.length+quantity('archive_order',entries.length),toc:(pinned.length?'<a href="#archive-pinned">'+tr('pinned_articles')+'</a>':'')+years.map(y=>'<a href="#year-'+y+'">'+y+tr('year_suffix')+'</a>').join(''),canonical:absolute('archive/')}));
   const intro=(h,p)=>'<div class="feature-intro"><h1>'+esc(h)+'</h1><p>'+esc(p)+'</p></div>';
   const safeHref=v=>/^https?:\/\//i.test(String(v||''))?esc(v):'#';
   const cards=(items,empty=t('pine.empty'),project=false,resource=false)=>Array.isArray(items)&&items.length?'<div class="page-grid '+(project?'projects-grid':resource?'resources-grid':'links-grid')+'">'+items.map(v=>{
@@ -225,7 +232,7 @@ hexo.extend.generator.register('pine-theme', function(locals) {
     add('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+publicUrls.map(u=>'<url><loc>'+esc(u)+'</loc></url>').join('')+'</urlset>');
     add('robots.txt','User-agent: *\nAllow: /\nSitemap: '+absolute('sitemap.xml')+'\n');
   }
-  add('404.html',makePage({heading:t('pine.not_found'),group:'关于',body:intro('404',t('pine.page_missing'))+'<a href="'+url('blog/')+'">'+tr('back_blog_jump')+'</a>'+footer,canonical:absolute('404.html')}));
+  add('404.html',makePage({heading:t('pine.not_found'),group:'关于',body:intro('404',t('pine.page_missing'))+'<a href="'+url('blog/')+'">'+tr('back_blog_jump')+'</a>'+baseFooter,canonical:absolute('404.html')}));
   if(mathUsed){
     const css=themeRequire.resolve('katex/dist/katex.min.css');
     add('vendor/katex/katex.min.css',fs.readFileSync(css));

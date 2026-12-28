@@ -151,6 +151,42 @@ if(menuBtn&&side){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&side.classList.contains('open')){setMenu(false);menuBtn.focus();}});
  side.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false);});
 }
+// Desktop reading preference never changes the separate mobile drawer.
+const directoryToggle=document.querySelector('.pine-directory-toggle');
+const directoryLayout=document.querySelector('.layout');
+if(directoryToggle&&directoryLayout&&side){
+ const key='pine-directory-collapsed';
+ const desktop=window.matchMedia('(min-width:731px)');
+ let collapsed=false;
+ try{collapsed=localStorage.getItem(key)==='true';}catch{}
+ const apply=()=>{
+   const hide=desktop.matches&&collapsed;
+   if(hide&&side.contains(document.activeElement))directoryToggle.focus();
+   directoryLayout.classList.toggle('directory-collapsed',hide);
+   const label=t(hide?'expand_directory':'collapse_directory');
+   directoryToggle.setAttribute('aria-expanded',String(!hide));
+   directoryToggle.setAttribute('aria-label',label);
+   directoryToggle.title=label;
+ };
+ directoryToggle.hidden=false;
+ directoryToggle.addEventListener('click',()=>{
+   if(!desktop.matches)return;
+   collapsed=!collapsed;
+   try{localStorage.setItem(key,String(collapsed));}catch{}
+   apply();
+ });
+ desktop.addEventListener('change',()=>{
+   if(desktop.matches&&side.classList.contains('open')){
+     side.classList.remove('open');
+     menuBtn?.setAttribute('aria-expanded','false');
+   }
+   apply();
+ });
+ window.addEventListener('storage',event=>{
+   if(event.key===key||event.key===null){collapsed=event.newValue==='true';apply();}
+ });
+ apply();
+}
 document.querySelectorAll('.text figure.highlight').forEach(f=>{let lang=[...f.classList].find(x=>x!=='highlight')||'text';let bar=document.createElement('div');bar.className='codebar';let label=document.createElement('span');label.textContent=lang==='plaintext'?'TEXT':lang==='pine-diagram'?'MERMAID':lang.toUpperCase();let btn=document.createElement('button');btn.className='copy';btn.textContent=t('copy_code');btn.type='button';btn.onclick=async()=>{const data=f.querySelector('.code pre')?.innerText||f.querySelector('pre')?.innerText||'';const ok=await copyText(data);btn.textContent=ok?t('copied'):t('copy_manual');setTimeout(()=>btn.textContent=t('copy_code'),1500)};bar.append(label,btn);f.prepend(bar)});
 
 
@@ -194,7 +230,37 @@ if(share)share.addEventListener('click',async()=>{const url=share.dataset.url;tr
  const ok=await copyText(url);share.textContent=ok?t('link_copied'):t('copy_address');setTimeout(()=>share.textContent=t('share'),1800);});
 const copyLink=document.querySelector('.copy-link');
 if(copyLink)copyLink.addEventListener('click',async()=>{const ok=await copyText(copyLink.dataset.url);copyLink.textContent=ok?t('copied'):t('copy_address');setTimeout(()=>copyLink.textContent=t('copy_link'),1800);});
-const view=document.querySelector('#busuanzi_value_page_pv');if(view){const count=async(method)=>{const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),20000);try{const r=await fetch('https://bsz.iirose.cn/api',{method,headers:{'x-bsz-referer':location.origin+location.pathname},credentials:'omit',signal:ctrl.signal});if(!r.ok)throw Error('counter offline');const v=await r.json();if(!v.success||!Number.isFinite(v.data?.page_pv))throw Error('invalid count');return v.data.page_pv;}finally{clearTimeout(timer)}};count('POST').catch(()=>count('GET')).then(n=>view.textContent=n.toLocaleString(document.documentElement.lang || 'zh-CN')).catch(()=>view.textContent=t('unavailable'));}
+// A single page-view report supplies both optional counters. If reporting fails,
+// only read back the counters; do not submit a second POST.
+const view=document.querySelector('#busuanzi_value_page_pv');
+const siteView=document.querySelector('#busuanzi_value_site_pv');
+if((view||siteView)&&!window.__pinePageViewsStarted){
+  window.__pinePageViewsStarted=true;
+  const fields=[['page_pv',view],['site_pv',siteView]].filter(([,el])=>el);
+  const count=async(method)=>{
+    const ctrl=new AbortController();
+    const timer=setTimeout(()=>ctrl.abort(),20000);
+    try{
+      const r=await fetch('https://bsz.iirose.cn/api',{method,headers:{'x-bsz-referer':location.origin+location.pathname},credentials:'omit',signal:ctrl.signal});
+      if(!r.ok)throw Error('counter offline');
+      const v=await r.json();
+      if(!v.success||typeof v.data!=='object'||v.data===null)throw Error('invalid count');
+      return v.data;
+    }finally{clearTimeout(timer)}
+  };
+  const show=(data,pending)=>pending.filter(([field,el])=>{
+    const n=data[field];
+    if(!Number.isSafeInteger(n)||n<0)return true;
+    el.textContent=n.toLocaleString(document.documentElement.lang||'zh-CN');
+    return false;
+  });
+  (async()=>{
+    let pending=fields;
+    try{pending=show(await count('POST'),pending)}catch{}
+    if(pending.length){try{pending=show(await count('GET'),pending)}catch{}}
+    pending.forEach(([,el])=>{el.textContent=t('unavailable')});
+  })();
+}
 
 const mermaidSrc=document.currentScript?.dataset.mermaidSrc;
 if(mermaidSrc)import(mermaidSrc).then(async({default:mermaid})=>{
