@@ -17,7 +17,7 @@ Explore the multilingual installation, configuration, writing, deployment, upgra
 
 ## 在线演示
 
-[体验 Pine 主题 · 松果博客](https://mxsong.com/)
+[体验 Pine 主题 · 松果博客 Hexo 版](https://hexo.mxsong.com/)
 
 可查看主页、博客目录、项目展示、归档和文章阅读样式。
 

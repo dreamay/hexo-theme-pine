@@ -14,7 +14,7 @@ Explore the quick-start, installation, configuration, writing, features, deploym
 
 ## Live demo
 
-[Explore Pine · Pinecone Blog](https://mxsong.com/)
+[Explore Pine · Pinecone Blog (Hexo)](https://hexo.mxsong.com/)
 
 See the homepage, blog navigation, projects, archives, and article reading layout.
 
