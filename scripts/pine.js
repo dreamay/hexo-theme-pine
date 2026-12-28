@@ -96,7 +96,7 @@ hexo.extend.generator.register('pine-theme', function(locals) {
     const record=tagIndex.get(route);
     if(!record.posts.includes(entry))record.posts.push(entry);
   }
-  const tagRows=[...tagIndex.values()].sort((a,b)=>b.posts.length-a.posts.length||a.name.localeCompare(b.name,locale));
+  const tagRows=[...tagIndex.values()].sort((a,b)=>b.posts.length-a.posts.length||Buffer.compare(Buffer.from(a.name),Buffer.from(b.name)));
   const tagPath=record=>record.route.replace(/index\.html$/,'').split('/').map(encodeURIComponent).join('/');
   const tagHref=record=>url(tagPath(record));
   const tagHome=url('tags/');
@@ -171,7 +171,7 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   const pinned=[...pinOrder.map(slug=>entries.find(e=>e.slug===slug)).filter(Boolean),...entries.filter(e=>e.p.pin===true||Number(e.p.pin)>0).sort((a,b)=>Number(b.p.pin)-Number(a.p.pin))].filter((e,i,a)=>a.indexOf(e)===i).slice(0,limit(cfg?.pinned_limit,6));
   const pinCards=pinned.map(e=>'<a class="feature-card pinned-card" href="'+esc(entryUrl(e))+'"><span class="pin-label">'+tr('pinned')+'</span><b>'+esc(e.title)+'</b><small>'+esc(e.group)+' · '+fmt(e)+'</small><p>'+excerpt(e)+'…</p><span class="arrow">'+tr('read_more')+'</span></a>').join('');
   const pinSection=pinned.length?'<div class="sectionhead" id="pinned-articles"><h2>'+tr('pinned_articles')+'</h2></div><div class="recent-grid">'+pinCards+'</div>':'';
-  const recent=entries.filter(e=>!pinned.includes(e)).slice(0,limit(cfg?.recent_limit,6)).map(e=>'<a class="feature-card" href="'+esc(entryUrl(e))+'"><small>'+esc(e.group)+' · '+fmt(e)+'</small><b>'+esc(e.title)+'</b><p>'+excerpt(e)+'…</p><span class="arrow">'+tr('read_more')+'</span></a>').join('');
+  const recent=entries.filter(e=>!pinned.includes(e)).slice(0,limit(cfg?.recent_limit,6)).map(e=>'<a class="feature-card" href="'+esc(entryUrl(e))+'"><b>'+esc(e.title)+'</b><small>'+esc(e.group)+' · '+fmt(e)+'</small><p>'+excerpt(e)+'…</p><span class="arrow">'+tr('read_more')+'</span></a>').join('');
   const hero='<section class="hero"><div><span class="eyebrow">'+esc(cfg.profile?.hero_eyebrow||title)+'</span><br><span class="handle">'+pineIcon+' '+esc(title)+' · '+esc(tagline)+'</span><h1>'+esc(cfg.profile?.hero_title||t('pine.hero_title')).replace(/\n/g,'<br>')+'</h1><p>'+esc(cfg.profile?.intro||site.description||t('pine.hero_intro'))+'</p><div class="herobuttons"><a class="primary" href="'+url('blog/')+'">'+tr('browse_all')+'</a><a href="'+url('projects/')+'">'+tr('view_projects')+'</a>'+ (pinned.length?'<a class="pin-jump" href="#pinned-articles">'+tr('pinned_articles_jump')+'</a>':'')+'</div><div class="stats"><span><b>'+entries.length+'</b>'+quantity('post_count',entries.length)+'</span><span><b>'+groups.length+'</b>'+quantity('category_count',groups.length)+'</span>'+(cfg.profile?.hero_status?'<span>'+esc(cfg.profile.hero_status)+'</span>':'')+'</div></div></section>';
   const profile=cfg.profile||{};
   const contactIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 13.4a1 1 0 0 0 1.4 0l5-5-1.4-1.4-5 5a1 1 0 0 0 0 1.4ZM7.76 16.24a3 3 0 0 1 0-4.24l3-3-1.42-1.42-3 3a5 5 0 0 0 7.08 7.08l3-3L15 13.24l-3 3a3 3 0 0 1-4.24 0Zm8.48-12.48a5 5 0 0 0-7.07 0l-3 3 1.42 1.42 3-3a3 3 0 1 1 4.24 4.24l-3 3 1.42 1.42 3-3a5 5 0 0 0 0-7.08Z"/></svg>';

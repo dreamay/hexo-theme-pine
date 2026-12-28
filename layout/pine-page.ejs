@@ -4,6 +4,7 @@
 <body style="--pine-hero-url: url('<%= heroImage %>')">
   <%- include('_partial/header') %>
   <div class="layout <%= layoutClass %>">
+    <% if (layoutClass !== 'landing') { %><div class="pine-directory-rail" hidden><button class="pine-directory-toggle pine-directory-expand" type="button" aria-label="<%= t('pine.expand_directory') %>" title="<%= t('pine.expand_directory') %>" aria-controls="pine-directory" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path class="pine-directory-arrow" d="m16 9-3 3 3 3"/></svg></button></div><% } %>
     <%- include('_partial/sidebar') %>
     <main class="main"><article class="doc"><div class="crumb"><a href="<%= navUrl('blog/') %>"><%= t('pine.blog') %></a><span> / </span><%= groupLabel %></div><h1 class="title"><%= heading %></h1><div class="meta"><%- meta %></div><div class="text"><%- body %></div></article></main>
     <aside class="toc"><h3><%= t('pine.toc') %></h3><%- toc %></aside>

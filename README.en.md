@@ -89,7 +89,7 @@ Use the moon/sun toggle at the far right of the header to switch between light a
 
 ## Collapse or expand the entire directory
 
-On desktop blog, article, tag, archive, and standalone reading pages, the directory button at the left of the header collapses or expands the whole category sidebar. It is expanded by default. Collapsing frees reading space while preserving the right-hand table of contents on wide screens. The browser remembers the preference across pages on the same domain without signing in. Mobile retains its existing drawer and does not change the desktop preference. The button supports keyboard controls and all three interface languages.
+On desktop blog, article, tag, archive, and standalone reading pages, the directory button beside the Expand all control in the sidebar heading collapses or expands the whole category sidebar. It is expanded by default. Collapsing leaves a narrow left rail with the expand button and frees reading space while preserving the right-hand table of contents on wide screens. The browser remembers the preference across pages on the same domain without signing in. Mobile retains its existing drawer and does not change the desktop preference. The button supports keyboard controls and all three interface languages.
 
 ## Full-text blog search
 
@@ -124,7 +124,7 @@ Pine uses independently written layouts, CSS, SVG assets, and front-end interact
 
 Pin posts via `pinned_articles` (an ordered list of post slugs), or by adding `pin: true` or `pin: 10` to the post front matter; larger numbers have higher priority.
 
-Current stable release: **1.3.6**. See the [latest release](https://github.com/dreamay/hexo-theme-pine/releases/latest) and the [MIT license](LICENSE). The theme code is MIT-licensed; the author's other projects and demo blog content are not relicensed by the theme license.
+Current stable release: **1.3.7**. See the [latest release](https://github.com/dreamay/hexo-theme-pine/releases/latest) and the [MIT license](LICENSE). The theme code is MIT-licensed; the author's other projects and demo blog content are not relicensed by the theme license.
 
 ## Homepage profile and customization
 
