@@ -70,7 +70,7 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   const author = String(cfg.profile?.name || site.author || t('pine.author'));
   const tagline = String(cfg.profile?.tagline || site.subtitle || t('pine.tagline'));
   const groupsOrder = Array.isArray(cfg.group_order) ? cfg.group_order : [];
-  const posts = locals.posts.sort('-date').toArray().filter(p=>p.published !== false);
+  const posts = locals.posts.sort('-date').toArray().filter(p=>p.published !== false).sort((a,b)=>b.date.valueOf()-a.date.valueOf()||Buffer.compare(Buffer.from(String(a.slug||a.path||'').replace(/\/+$/,'').split('/').map(encodeURIComponent).join('/')+'/'),Buffer.from(String(b.slug||b.path||'').replace(/\/+$/,'').split('/').map(encodeURIComponent).join('/')+'/')));
   const used = new Set();
   const entries = posts.map(p => {
     let slug = String(p.slug || p._id).replace(/^\/+|\/+$/g, '');
