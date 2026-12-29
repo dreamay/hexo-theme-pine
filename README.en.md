@@ -6,6 +6,10 @@
 
 Pine is a standalone Hexo theme designed for writing, organizing knowledge, and reading technical documentation. It includes a pine-forest hero, a personal homepage, an expanded blog overview, category trees with one-click expand/collapse, tables of contents, light and dark appearance, full-text search, code copying, project showcases, archives, friend links, an About page, article sharing, and optional comments, guestbook, and page views. Also available: [Pine for Hugo](https://github.com/dreamay/hugo-theme-pine).
 
+### 1.3.9 reading and navigation refinements
+
+Header search reuses the local index and distinguishes loading from empty results. Mobile navigation uses a dismissible drawer, with a separate article outline. Recent posts include newly pinned articles; cards prefer an explicit description. The footer links to the native blog-only summary RSS feed (Hugo respects the home RSS output configuration). Reading time is an estimate; an update date appears only if explicit updated or lastmod is later than publication.
+
 ## Official documentation
 
 [Pine Documentation (English)](https://pine-docs.mxsong.com/en/) · Available in Simplified Chinese, Traditional Chinese, and English.
@@ -124,7 +128,7 @@ Pine uses independently written layouts, CSS, SVG assets, and front-end interact
 
 Pin posts via `pinned_articles` (an ordered list of post slugs), or by adding `pin: true` or `pin: 10` to the post front matter; larger numbers have higher priority.
 
-Current stable release: **1.3.8**. See the [latest release](https://github.com/dreamay/hexo-theme-pine/releases/latest) and the [MIT license](LICENSE). The theme code is MIT-licensed; the author's other projects and demo blog content are not relicensed by the theme license.
+Current stable release: **1.3.9**. See the [latest release](https://github.com/dreamay/hexo-theme-pine/releases/latest) and the [MIT license](LICENSE). The theme code is MIT-licensed; the author's other projects and demo blog content are not relicensed by the theme license.
 
 ## Homepage profile and customization
 

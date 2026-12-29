@@ -1,6 +1,6 @@
 {
   "name": "hexo-theme-pine",
-  "version": "1.3.8",
+  "version": "1.3.9",
   "description": "A Hexo theme with a personal homepage and expandable article overview.",
   "private": true,
   "engines": {
