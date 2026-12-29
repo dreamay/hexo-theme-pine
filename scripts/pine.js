@@ -9,6 +9,11 @@ let postRoutes = new Map();
 let fallbackRedirect;
 const themeRequire = require('module').createRequire(path.join(hexo.theme_dir,'package.json'));
 const {parseDocument} = themeRequire('htmlparser2');
+// Reuse Hexo's own installed parser/date implementation for explicit front matter.
+// Hexo otherwise fills post.updated from the local file timestamp.
+const hexoRequire = require('module').createRequire(themeRequire.resolve('hexo/package.json'));
+const {parse:parseFrontMatter} = hexoRequire('hexo-front-matter');
+const moment = hexoRequire('moment-timezone');
 
 // Index the rendered article body, not Markdown/front matter or the source repository.
 const searchBlockTags=new Set('address article aside blockquote br dd div dl dt figcaption figure footer form h1 h2 h3 h4 h5 h6 header hr li main nav ol p pre section table tbody td th thead tr ul'.split(' '));
@@ -51,7 +56,7 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   const quantity = (key,count) => tr(key+(count===1?'_one':''));
   const uiGroups = {'主页':'home','博客':'blog','标签':'tags','项目':'projects','归档':'archive','友链':'friends','关于':'about','页面':'page','文章':'article'};
   const groupLabel = group => uiGroups[group] ? t('pine.'+uiGroups[group]) : group;
-  const clientKeys = ['copy_code','copied','copy_manual','collapse_all','expand_all','collapse_directory','expand_directory','link_copied','copy_address','share','copy_link','unavailable','diagram_source','search_loading','search_results','search_empty','search_fallback','switch_to_dark','switch_to_light'];
+  const clientKeys = ['copy_code','copied','copy_manual','collapse_all','expand_all','collapse_directory','expand_directory','link_copied','copy_address','share','copy_link','unavailable','diagram_source','search_loading','search_results','search_empty','search_fallback','switch_to_dark','switch_to_light','open_menu','close','search_title','toc','counting','view_image','directory'];
   const clientStrings = Object.fromEntries(clientKeys.map(key=>[key,t('pine.'+key)]));
   const base = '/' + String(site.root || '/').replace(/^\/+|\/+$/g, '');
   const root = base === '/' ? '/' : base + '/';
@@ -80,9 +85,53 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   const groups = [...new Set([...groupsOrder, ...entries.map(e=>e.group)])].filter(g=>entries.some(e=>e.group===g));
   const preferred=Array.isArray(cfg.article_order)?cfg.article_order:[];
   const rank=e=>{const i=preferred.indexOf(e.slug);return i<0?Number.MAX_SAFE_INTEGER:i};
-  const by = g => entries.filter(e=>e.group===g).sort((a,b)=>rank(a)-rank(b));
+  const by = g => entries.filter(e=>e.group===g).sort((a,b)=>rank(a)-rank(b)||b.p.date.valueOf()-a.p.date.valueOf());
   const entryUrl = e => url('blog/'+e.slug.split('/').map(encodeURIComponent).join('/')+'/');
   const entryAbs = e => absolute('blog/'+e.slug.split('/').map(encodeURIComponent).join('/')+'/');
+  const shortText=(text,max)=>{
+    const chars=Array.from(text);
+    return chars.length>max?chars.slice(0,max-1).join('').trimEnd()+'…':text;
+  };
+  const summaryText=e=>searchableText(e.p.description)||searchableText(e.p.excerpt||e.p.content||'');
+  const readingMinutes=e=>{
+    const source=String(parseFrontMatter(String(e.p.raw||''))._content||'');
+    const text=source.replace(/\]\([^\r\n)]*\)/g,']').replace(/<[^>\r\n]*>/g,' ').replace(/https?:\/\/[^\s<>\])]+/g,' ');
+    const cjk=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu;
+    const count=(text.match(cjk)||[]).length;
+    const words=(text.replace(cjk,' ').match(/[\p{L}\p{N}]+/gu)||[]).length;
+    return Math.max(1,Math.ceil(count/400+words/200));
+  };
+  const explicitUpdated=e=>{
+    try{
+      const fm=parseFrontMatter(String(e.p.raw||''));
+      // Do not use the generated model's mtime value unless a valid source
+      // updated field actually exists. lastmod is also accepted for portability.
+      const raw=fm.lastmod??fm.updated;
+      if(raw==null||raw==='')return '';
+      let date;
+      if(raw instanceof Date){
+        date=moment(raw);
+      }else if(typeof raw==='string'){
+        const formats=[moment.ISO_8601,'YYYY-MM-DD HH:mm:ss','YYYY-MM-DD HH:mm','YYYY-MM-DD'];
+        date=site.timezone?moment.tz(raw,formats,true,site.timezone):moment(raw,formats,true);
+      }else{return '';}
+      if(!date.isValid())return '';
+      if(raw===fm.updated&&fm.lastmod==null&&e.p.updated?.isValid?.())date=e.p.updated.clone();
+      else if(site.timezone)date.tz(site.timezone);
+      const day=date.format('YYYY-MM-DD');
+      return day>fmt(e)?day:'';
+    }catch{return '';}
+  };
+  // Generate one native RSS 2.0 feed, independent of the site's global noindex.
+  // Item links are based on already-published article routes and respect root.
+  const rssPosts=entries.filter(e=>e.p.hidden!==true&&e.p.noindex!==true&&e.p.draft!==true&&e.p.feed!==false&&e.p.date?.isValid?.());
+  const feedUrl=url('index.xml');
+  const feedAbsolute=value=>{
+    try{const address=new URL(value,origin+'/');return /^https?:$/.test(address.protocol)?address.href:'';}catch{return '';}
+  };
+  const rssAbsolute=feedAbsolute(feedUrl);
+  const rssEnabled=Boolean(rssAbsolute&&feedAbsolute(root));
+  const xml=value=>esc(String(value??'').replace(/[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu,''));
   const linkMap = new Map(entries.map(e=>[url(e.path),entryUrl(e)]));
   const tagEnabled=cfg.tag_pages!==false;
   const excludedTags=new Set((Array.isArray(cfg.tag_exclude)?cfg.tag_exclude:[]).map(String));
@@ -122,12 +171,12 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   const copyright=String(cfg.footer_copyright||'').trim();
   const copyrightUrl=String(cfg.footer_copyright_url||'').trim();
   const copyrightContent=copyright?(/^https?:\/\/[^\s]+$/i.test(copyrightUrl)?'<a href="'+esc(copyrightUrl)+'" rel="noopener noreferrer">'+esc(copyright)+'</a>':esc(copyright)):'';
-  const copyrightHtml=copyrightContent?' · '+copyrightContent:'';
   const footerMark='<span class="footer-mark">'+pineIcon+' '+esc(cfg.footer_brand || title)+'</span>';
-  const baseFooter='<footer class="sitefooter">'+footerMark+'<span>'+footerCredit+copyrightHtml+'</span></footer>';
-  const sitePv='<span class="pine-site-pv">'+tr('site_views')+' <span id="busuanzi_value_site_pv" aria-live="polite">'+tr('counting')+'</span></span>';
-  // Keep existing footer markup when disabled, and leave theme credits on the right.
-  const footer=siteCounter?'<footer class="sitefooter sitefooter-with-pv"><span class="footer-identity">'+footerMark+(copyright?'<span class="footer-copyright">'+copyrightContent+'</span>':'')+sitePv+'</span><span>'+footerCredit+'</span></footer>':baseFooter;
+  const rssLink=rssEnabled?'<a class="pine-rss" href="'+esc(feedUrl)+'" type="application/rss+xml">RSS</a>':'';
+  const sitePv='<span class="pine-site-pv">'+tr('site_views')+' <span id="busuanzi_value_site_pv" aria-live="polite" aria-label="'+tr('counting')+'">—</span></span>';
+  const makeFooter=withPv=>'<footer class="sitefooter sitefooter-with-pv pine-footer-full"><span class="footer-identity">'+footerMark+(copyright?'<span class="footer-copyright">'+copyrightContent+'</span>':'')+(withPv?sitePv:'')+rssLink+'</span><span class="pine-footer-credit">'+footerCredit+'</span></footer>';
+  const baseFooter=makeFooter(false);
+  const footer=makeFooter(siteCounter);
   const sidebar = (current,group) => groups.map(g=>'<details class="group" '+(group==='博客'||current?.group===g?'open':'')+'><summary>'+esc(g)+'<span>'+by(g).length+'</span></summary>'+by(g).map(e=>'<a class="postlink '+(e===current?'current':'')+'" href="'+esc(entryUrl(e))+'" title="'+esc(e.title)+'">'+esc(e.title)+'</a>').join('')+'</details>').join('');
   let mathUsed=false, mermaidUsed=false;
   const makePage = ({current=null,heading,group,body,toc='',meta='',canonical}) => {
@@ -136,7 +185,7 @@ hexo.extend.generator.register('pine-theme', function(locals) {
     const mathCssUrl=body.includes('class="katex')?url('vendor/katex/katex.min.css'):'';
     const mermaidUrl=cfg.markdown?.mermaid!==false && /class="highlight pine-diagram(?:[ "])/.test(body)?url('vendor/mermaid/mermaid.esm.min.mjs'):'';
     mathUsed ||= Boolean(mathCssUrl);mermaidUsed ||= Boolean(mermaidUrl);
-    return renderLayout('pine-page.ejs', {language:locale, clientStrings, searchIndexUrl, pineRepoUrl, colorMode:cfg.color_mode!==false, showBackToTop:cfg.back_to_top!==false, groupLabel:current?group:groupLabel(group), navLabel:groupLabel, favicon:asset(cfg.profile?.favicon)||url('pine.svg'), robots:cfg.noindex?'noindex,follow':'index,follow', canonical:canonical||(current?entryAbs(current):origin+'/'), description, title, heading, rootUrl:url(''), cssUrl:url('css/pine.css'), mathCssUrl, mermaidUrl, jsUrl:url('js/pine.js'), heroImage, brandIcon, nav, navUrl:url, navClass:key=>active(key,group,current), layoutClass:landing?'landing':(group==='博客'||group==='标签')?'overview':'', entriesCount:entries.length, quantity, current, group, tagEnabled, tagCount:tagRows.length, tagHome, sidebarHtml:sidebar(current,group), body, toc, meta, t});
+    return renderLayout('pine-page.ejs', {language:locale, clientStrings, searchIndexUrl, rssUrl:rssEnabled?feedUrl:'', pineRepoUrl, colorMode:cfg.color_mode!==false, showBackToTop:cfg.back_to_top!==false, groupLabel:current?group:groupLabel(group), navLabel:groupLabel, favicon:asset(cfg.profile?.favicon)||url('pine.svg'), robots:cfg.noindex?'noindex,follow':'index,follow', canonical:canonical||(current?entryAbs(current):origin+'/'), description, title, heading, rootUrl:url(''), cssUrl:url('css/pine.css'), mathCssUrl, mermaidUrl, jsUrl:url('js/pine.js'), heroImage, brandIcon, nav, navUrl:url, navClass:key=>active(key,group,current), layoutClass:landing?'landing':(group==='博客'||group==='标签')?'overview':'', entriesCount:entries.length, quantity, current, group, tagEnabled, tagCount:tagRows.length, tagHome, sidebarHtml:sidebar(current,group), body, toc, meta, t});
 
   };
   const redirect = target => '<!doctype html><html><head><meta charset="UTF-8"><meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0;url='+esc(target)+'"></head><body><a href="'+esc(target)+'">'+tr('redirect')+'</a></body></html>';
@@ -144,6 +193,13 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   generatedRoutes=new Map();
   postRoutes=new Map(entries.map(e=>[hexo.route.format(e.path),entryUrl(e)]));
   const add = (path,data) => {generatedRoutes.set(path,data);};
+  if(rssEnabled){
+    const items=rssPosts.map(e=>{
+      const link=feedAbsolute(entryUrl(e));
+      return '<item><title>'+xml(e.title)+'</title><link>'+xml(link)+'</link><guid isPermaLink="true">'+xml(link)+'</guid><pubDate>'+e.p.date.toDate().toUTCString()+'</pubDate><description>'+xml(shortText(summaryText(e),200))+'</description></item>';
+    }).join('');
+    add('index.xml','<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>'+xml(title)+'</title><link>'+xml(feedAbsolute(root))+'</link><description>'+xml(site.description||site.subtitle||title)+'</description><language>'+xml(locale)+'</language><atom:link href="'+xml(rssAbsolute)+'" rel="self" type="application/rss+xml"/>'+items+'</channel></rss>');
+  }
   if(fullText){
     const index=entries.filter(e=>e.p.search!==false&&e.p.noindex!==true&&e.p.hidden!==true).map(e=>({
       url:entryUrl(e), title:String(e.title).normalize('NFC'), group:String(e.group), text:searchableText(e.p.content)
@@ -164,13 +220,13 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   }
   const featured = (cfg.featured_categories?.length?cfg.featured_categories:groups.slice(0,4)).filter(g=>by(g).length);
   const topics=featured.map(g=>'<a class="tile" href="'+url('blog/#topic-'+encodeURIComponent(g))+'"><span class="tag">'+esc(cfg.featured_labels?.[g]||t('pine.topic'))+'</span><b>'+esc(g)+'</b><small>'+by(g).length+quantity('note_count',by(g).length)+'</small></a>').join('');
-  const excerpt=e=>esc(String(e.p.excerpt||e.p.content||'').replace(/<figure[\s\S]*?<\/figure>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&[a-z#0-9]+;/gi,' ').replace(/\s+/g,' ').trim().slice(0,100));
+  const excerpt=e=>esc(shortText(summaryText(e),100));
   const limit=(value,fallback)=>Number.isInteger(value)?Math.min(6,Math.max(3,value)):fallback;
  const pinOrder=Array.isArray(cfg.pinned_articles)?cfg.pinned_articles:[];
   const pinned=[...pinOrder.map(slug=>entries.find(e=>e.slug===slug)).filter(Boolean),...entries.filter(e=>e.p.pin===true||Number(e.p.pin)>0).sort((a,b)=>Number(b.p.pin)-Number(a.p.pin))].filter((e,i,a)=>a.indexOf(e)===i).slice(0,limit(cfg?.pinned_limit,6));
-  const pinCards=pinned.map(e=>'<a class="feature-card pinned-card" href="'+esc(entryUrl(e))+'"><span class="pin-label">'+tr('pinned')+'</span><b>'+esc(e.title)+'</b><small>'+esc(e.group)+' · '+fmt(e)+'</small><p>'+excerpt(e)+'…</p><span class="arrow">'+tr('read_more')+'</span></a>').join('');
+  const pinCards=pinned.map(e=>'<a class="feature-card pine-article-card pinned-card" href="'+esc(entryUrl(e))+'"><span class="pin-label">'+tr('pinned')+'</span><b>'+esc(e.title)+'</b><small>'+esc(e.group)+' · '+fmt(e)+'</small><p>'+excerpt(e)+'</p><span class="arrow">'+tr('read_more')+'</span></a>').join('');
   const pinSection=pinned.length?'<div class="sectionhead" id="pinned-articles"><h2>'+tr('pinned_articles')+'</h2></div><div class="recent-grid">'+pinCards+'</div>':'';
-  const recent=entries.filter(e=>!pinned.includes(e)).slice(0,limit(cfg?.recent_limit,6)).map(e=>'<a class="feature-card" href="'+esc(entryUrl(e))+'"><b>'+esc(e.title)+'</b><small>'+esc(e.group)+' · '+fmt(e)+'</small><p>'+excerpt(e)+'…</p><span class="arrow">'+tr('read_more')+'</span></a>').join('');
+  const recent=entries.slice(0,limit(cfg?.recent_limit,6)).map(e=>'<a class="feature-card pine-article-card" href="'+esc(entryUrl(e))+'"><b>'+esc(e.title)+'</b><small>'+esc(e.group)+' · '+fmt(e)+'</small><p>'+excerpt(e)+'</p><span class="arrow">'+tr('read_more')+'</span></a>').join('');
   const hero='<section class="hero"><div><span class="eyebrow">'+esc(cfg.profile?.hero_eyebrow||title)+'</span><br><span class="handle">'+pineIcon+' '+esc(title)+' · '+esc(tagline)+'</span><h1>'+esc(cfg.profile?.hero_title||t('pine.hero_title')).replace(/\n/g,'<br>')+'</h1><p>'+esc(cfg.profile?.intro||site.description||t('pine.hero_intro'))+'</p><div class="herobuttons"><a class="primary" href="'+url('blog/')+'">'+tr('browse_all')+'</a><a href="'+url('projects/')+'">'+tr('view_projects')+'</a>'+ (pinned.length?'<a class="pin-jump" href="#pinned-articles">'+tr('pinned_articles_jump')+'</a>':'')+'</div><div class="stats"><span><b>'+entries.length+'</b>'+quantity('post_count',entries.length)+'</span><span><b>'+groups.length+'</b>'+quantity('category_count',groups.length)+'</span>'+(cfg.profile?.hero_status?'<span>'+esc(cfg.profile.hero_status)+'</span>':'')+'</div></div></section>';
   const profile=cfg.profile||{};
   const contactIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 13.4a1 1 0 0 0 1.4 0l5-5-1.4-1.4-5 5a1 1 0 0 0 0 1.4ZM7.76 16.24a3 3 0 0 1 0-4.24l3-3-1.42-1.42-3 3a5 5 0 0 0 7.08 7.08l3-3L15 13.24l-3 3a3 3 0 0 1-4.24 0Zm8.48-12.48a5 5 0 0 0-7.07 0l-3 3 1.42 1.42 3-3a3 3 0 1 1 4.24 4.24l-3 3 1.42 1.42 3-3a5 5 0 0 0 0-7.08Z"/></svg>';
@@ -223,11 +279,12 @@ hexo.extend.generator.register('pine-theme', function(locals) {
     const postTags=cfg.article_tags===false?[]:articleTags(e);
     const tags=postTags.length?'<div class="article-tags" aria-label="'+tr('article_tags')+'">'+postTags.map(t=>{const record=tagIndex.get(hexo.route.format(t.path));return tagEnabled&&record?tagPill(record,false):'<span>'+esc(t.name)+'</span>'}).join('')+'</div>':'';
     const date=fmt(e);
-    const pv=counter?'<span title="'+tr('page_views')+'">'+tr('views')+' <span id="busuanzi_value_page_pv">'+tr('counting')+'</span></span>':'';
-    const metrics='<div class="article-meta-bottom"><div class="metrics"><span>'+tr('published_prefix')+date+'</span>'+pv+'</div><div class="meta-actions"><button class="share-button" data-url="'+esc(entryAbs(e))+'">'+tr('share')+'</button><button class="copy-link" data-url="'+esc(entryAbs(e))+'">'+tr('copy_link')+'</button></div></div>';
+    const pv=counter?'<span title="'+tr('page_views')+'">'+tr('views')+' <span id="busuanzi_value_page_pv" aria-live="polite" aria-label="'+tr('counting')+'">—</span></span>':'';
+    const updated=explicitUpdated(e);
+    const metrics='<div class="article-meta-bottom"><div class="metrics"><span>'+tr('published_prefix')+date+'</span>'+(updated?'<span>'+tr('updated_prefix')+esc(updated)+'</span>':'')+pv+'</div><div class="meta-actions"><button class="share-button" data-url="'+esc(entryAbs(e))+'">'+tr('share')+'</button><button class="copy-link" data-url="'+esc(entryAbs(e))+'">'+tr('copy_link')+'</button></div></div>';
     const comments=commentPanel(e.slug);
     const prev=entries[i-1],next=entries[i+1],more='<div class="foot">'+(prev?'<a href="'+esc(entryUrl(prev))+'">← '+esc(prev.title)+'</a>':'<span></span>')+(next?'<a href="'+esc(entryUrl(next))+'">'+esc(next.title)+' →</a>':'')+'</div>';
-    add('blog/'+e.slug+'/index.html',makePage({current:e,heading:e.title,group:e.group==='博客'?t('pine.article'):e.group,body:gallery+html+metrics+more+comments+footer,meta:esc(author)+' · '+date+tags,toc:toc.join(''),canonical:entryAbs(e)}));
+    add('blog/'+e.slug+'/index.html',makePage({current:e,heading:e.title,group:e.group==='博客'?t('pine.article'):e.group,body:gallery+html+metrics+more+comments+footer,meta:esc(author)+' · '+date+' · '+esc(t('pine.reading_time',readingMinutes(e)))+tags,toc:toc.join(''),canonical:entryAbs(e)}));
   });
   for(const page of locals.pages.toArray()){
     const path=hexo.route.format(page.path);
@@ -247,7 +304,7 @@ hexo.extend.generator.register('pine-theme', function(locals) {
     add('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+publicUrls.map(u=>'<url><loc>'+esc(u)+'</loc></url>').join('')+'</urlset>');
     add('robots.txt','User-agent: *\nAllow: /\nSitemap: '+absolute('sitemap.xml')+'\n');
   }
-  add('404.html',makePage({heading:t('pine.not_found'),group:'关于',body:intro('404',t('pine.page_missing'))+'<a href="'+url('blog/')+'">'+tr('back_blog_jump')+'</a>'+baseFooter,canonical:absolute('404.html')}));
+  add('404.html',makePage({heading:t('pine.not_found'),group:'页面',body:'<div class="feature-intro"><p class="pine-error-code">404</p><p>'+tr('page_missing')+'</p></div>'+'<a href="'+url('blog/')+'">'+tr('back_blog_jump')+'</a>'+baseFooter,canonical:absolute('404.html')}));
   if(mathUsed){
     const css=themeRequire.resolve('katex/dist/katex.min.css');
     add('vendor/katex/katex.min.css',fs.readFileSync(css));
