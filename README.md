@@ -139,6 +139,8 @@ pageview:
 
 归档页自动在时间归档前列出主页同一组置顶文章，其他文章按年份及日期排列，不重复展示。
 
+分类默认按站点语言的名称顺序排列（简体中文按拼音，未分类置后），分类内文章按发布时间倒序；可通过 `group_order` 和 `article_order` 指定优先顺序。
+
 可选支持 article_order、featured_labels、project_categories、projects_title、projects_intro、about_title、about_intro、about_custom_layout、profile.hero_eyebrow 和 profile.hero_status。legacy_routes 开启后兼容旧 /knowledge/ 地址。未关闭索引时自动生成 sitemap.xml 和 robots.txt。无标题文章、文章标签、Markdown 摘要分隔符与 photos 图集均支持；自定义独立页面使用统一阅读布局。
 
 ## 1.0.0 更新

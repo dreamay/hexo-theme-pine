@@ -136,6 +136,8 @@ Friend links support an optional `icon` field (favicon or local image), alongsid
 
 The archive lists the same pinned posts first, followed by other posts ordered by year and date without duplicates.
 
+Categories default to locale-aware name order (pinyin in Simplified Chinese, uncategorized last); posts within each category are newest first. Optional `group_order` and `article_order` specify priorities.
+
 Optional settings include `article_order`, `featured_labels`, `project_categories`, `projects_title`, `projects_intro`, `about_title`, `about_intro`, `about_custom_layout`, `profile.hero_eyebrow`, and `profile.hero_status`. Enable `legacy_routes` for old `/knowledge/` routes. Sitemap.xml and robots.txt are generated when indexing remains enabled. Untitled posts, tags, Markdown excerpt separators, and photo galleries are supported; standalone custom pages share the reading layout.
 
 ## 1.0.0 updates

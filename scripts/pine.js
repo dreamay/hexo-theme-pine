@@ -82,7 +82,13 @@ hexo.extend.generator.register('pine-theme', function(locals) {
     used.add(slug);
     return {p, slug, title:p.title||t('pine.untitled'), group:p.categories.toArray()[0]?.name || t('pine.uncategorized'), path:p.path};
   });
-  const groups = [...new Set([...groupsOrder, ...entries.map(e=>e.group)])].filter(g=>entries.some(e=>e.group===g));
+  // Explicit priorities are preserved; other groups use stable locale-aware names.
+  const allGroups = [...new Set(entries.map(e=>e.group))];
+  const uncategorized = t('pine.uncategorized');
+  const collator = new Intl.Collator(locale,{usage:'sort',numeric:false});
+  const hanFirst = v=>/^\p{Script=Han}/u.test(String(v));
+  const compareGroup = (a,b)=>Number(a===uncategorized)-Number(b===uncategorized)||Number(hanFirst(a))-Number(hanFirst(b))||collator.compare(a,b)||Buffer.compare(Buffer.from(a),Buffer.from(b));
+  const groups = [...new Set([...groupsOrder.filter(g=>allGroups.includes(g)), ...allGroups.filter(g=>!groupsOrder.includes(g)).sort(compareGroup)])];
   const preferred=Array.isArray(cfg.article_order)?cfg.article_order:[];
   const rank=e=>{const i=preferred.indexOf(e.slug);return i<0?Number.MAX_SAFE_INTEGER:i};
   const by = g => entries.filter(e=>e.group===g).sort((a,b)=>rank(a)-rank(b)||b.p.date.valueOf()-a.p.date.valueOf());
