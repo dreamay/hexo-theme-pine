@@ -179,9 +179,9 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   const copyrightUrl=String(cfg.footer_copyright_url||'').trim();
   const copyrightContent=copyright?(/^https?:\/\/[^\s]+$/i.test(copyrightUrl)?'<a href="'+esc(copyrightUrl)+'" rel="noopener noreferrer">'+esc(copyright)+'</a>':esc(copyright)):'';
   const footerMark='<span class="footer-mark">'+pineIcon+' '+esc(cfg.footer_brand || title)+'</span>';
-  const rssLink=rssEnabled?'<a class="pine-rss" href="'+esc(feedUrl)+'" type="application/rss+xml">RSS</a>':'';
+  const rssLink=rssEnabled?'<a class="pine-rss" href="'+esc(feedUrl)+'" type="application/rss+xml"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg><span>RSS</span></a>':'';
   const sitePv='<span class="pine-site-pv">'+tr('site_views')+' <span id="busuanzi_value_site_pv" aria-live="polite" aria-label="'+tr('counting')+'">—</span></span>';
-  const makeFooter=withPv=>'<footer class="sitefooter sitefooter-with-pv pine-footer-full"><span class="footer-identity">'+footerMark+(copyright?'<span class="footer-copyright">'+copyrightContent+'</span>':'')+(withPv?sitePv:'')+rssLink+'</span><span class="pine-footer-credit">'+footerCredit+'</span></footer>';
+  const makeFooter=withPv=>'<footer class="sitefooter sitefooter-with-pv pine-footer-full"><span class="footer-identity">'+footerMark+(copyright?'<span class="footer-copyright">'+copyrightContent+'</span>':'')+(withPv?sitePv:'')+'</span><span class="pine-footer-right">'+rssLink+'<span class="pine-footer-credit">'+footerCredit+'</span></span></footer>';
   const baseFooter=makeFooter(false);
   const footer=makeFooter(siteCounter);
   const sidebar = (current,group) => groups.map(g=>'<details class="group" '+(group==='博客'||current?.group===g?'open':'')+'><summary>'+esc(g)+'<span>'+by(g).length+'</span></summary>'+by(g).map(e=>'<a class="postlink '+(e===current?'current':'')+'" href="'+esc(entryUrl(e))+'" title="'+esc(e.title)+'">'+esc(e.title)+'</a>').join('')+'</details>').join('');
