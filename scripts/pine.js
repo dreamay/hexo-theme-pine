@@ -87,7 +87,8 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   const uncategorized = t('pine.uncategorized');
   const collator = new Intl.Collator(locale,{usage:'sort',numeric:false});
   const hanFirst = v=>/^\p{Script=Han}/u.test(String(v));
-  const compareGroup = (a,b)=>Number(a===uncategorized)-Number(b===uncategorized)||Number(hanFirst(a))-Number(hanFirst(b))||collator.compare(a,b)||Buffer.compare(Buffer.from(a),Buffer.from(b));
+  const compareName = (a,b)=>Number(hanFirst(a))-Number(hanFirst(b))||collator.compare(a,b)||Buffer.compare(Buffer.from(a),Buffer.from(b));
+  const compareGroup = (a,b)=>Number(a===uncategorized)-Number(b===uncategorized)||compareName(a,b);
   const groups = [...new Set([...groupsOrder.filter(g=>allGroups.includes(g)), ...allGroups.filter(g=>!groupsOrder.includes(g)).sort(compareGroup)])];
   const preferred=Array.isArray(cfg.article_order)?cfg.article_order:[];
   const rank=e=>{const i=preferred.indexOf(e.slug);return i<0?Number.MAX_SAFE_INTEGER:i};
@@ -141,7 +142,7 @@ hexo.extend.generator.register('pine-theme', function(locals) {
   const linkMap = new Map(entries.map(e=>[url(e.path),entryUrl(e)]));
   const tagEnabled=cfg.tag_pages!==false;
   const excludedTags=new Set((Array.isArray(cfg.tag_exclude)?cfg.tag_exclude:[]).map(String));
-  const articleTags=e=>(e.p.tags?.toArray?.()||[]).filter(t=>!excludedTags.has(String(t.name)));
+  const articleTags=e=>(e.p.tags?.toArray?.()||[]).filter(t=>!excludedTags.has(String(t.name))).sort((a,b)=>compareName(String(a.name),String(b.name)));
   const tagIndex=new Map();
   for(const entry of entries)for(const tag of articleTags(entry)){
     // Use the native Hexo tag path to preserve existing tag URLs and slugs.
@@ -151,7 +152,7 @@ hexo.extend.generator.register('pine-theme', function(locals) {
     const record=tagIndex.get(route);
     if(!record.posts.includes(entry))record.posts.push(entry);
   }
-  const tagRows=[...tagIndex.values()].sort((a,b)=>b.posts.length-a.posts.length||Buffer.compare(Buffer.from(a.name),Buffer.from(b.name)));
+  const tagRows=[...tagIndex.values()].sort((a,b)=>compareName(a.name,b.name));
   const tagPath=record=>record.route.replace(/index\.html$/,'').split('/').map(encodeURIComponent).join('/');
   const tagHref=record=>url(tagPath(record));
   const tagHome=url('tags/');
@@ -290,7 +291,7 @@ hexo.extend.generator.register('pine-theme', function(locals) {
     const metrics='<div class="article-meta-bottom"><div class="metrics"><span>'+tr('published_prefix')+date+'</span>'+(updated?'<span>'+tr('updated_prefix')+esc(updated)+'</span>':'')+pv+'</div><div class="meta-actions"><button class="share-button" data-url="'+esc(entryAbs(e))+'">'+tr('share')+'</button><button class="copy-link" data-url="'+esc(entryAbs(e))+'">'+tr('copy_link')+'</button></div></div>';
     const comments=commentPanel(e.slug);
     const prev=entries[i-1],next=entries[i+1],more='<div class="foot">'+(prev?'<a href="'+esc(entryUrl(prev))+'">← '+esc(prev.title)+'</a>':'<span></span>')+(next?'<a href="'+esc(entryUrl(next))+'">'+esc(next.title)+' →</a>':'')+'</div>';
-    add('blog/'+e.slug+'/index.html',makePage({current:e,heading:e.title,group:e.group==='博客'?t('pine.article'):e.group,body:gallery+html+metrics+more+comments+footer,meta:esc(author)+' · '+date+' · '+esc(t('pine.reading_time',readingMinutes(e)))+tags,toc:toc.join(''),canonical:entryAbs(e)}));
+    add('blog/'+e.slug+'/index.html',makePage({current:e,heading:e.title,group:e.group==='博客'?t('pine.article'):e.group,body:gallery+html+metrics+more+comments+footer,meta:'<div class="article-byline"><span>'+esc(author)+'</span><span><time datetime="'+date+'">'+date+'</time></span><span class="pine-reading-time">'+esc(t('pine.reading_time',readingMinutes(e)))+'</span></div>'+tags,toc:toc.join(''),canonical:entryAbs(e)}));
   });
   for(const page of locals.pages.toArray()){
     const path=hexo.route.format(page.path);
